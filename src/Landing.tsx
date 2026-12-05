@@ -1,3 +1,4 @@
+import { ThemeToggle } from "./ThemeToggle";
 import Link from "next/link";
 import { Button } from "./components/ui/button";
 
@@ -8,9 +9,12 @@ export default function Landing() {
         <Link className="public-wordmark" href="/">
           Reliquary
         </Link>
-        <Button variant="ghost" asChild>
-          <Link href="/login/">Sign In</Link>
-        </Button>
+        <div className="public-actions">
+          <ThemeToggle />
+          <Button variant="ghost" asChild>
+            <Link href="/login/">Sign In</Link>
+          </Button>
+        </div>
       </header>
       <main className="landing-main">
         <section className="landing-hero" aria-labelledby="landing-title">

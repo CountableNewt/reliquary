@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import { ThemeToggle } from "./ThemeToggle";
 import { useEffect, useState } from "react";
 import { authClient } from "./auth";
 import { navigate } from "./navigation";
@@ -46,12 +48,15 @@ export default function Login() {
   return (
     <div className="public-page login-page">
       <header className="public-header">
-        <a className="public-wordmark" href="/">
+        <Link className="public-wordmark" href="/">
           Reliquary<span>keep a little of today.</span>
-        </a>
-        <a className="quiet-link" href="/">
-          Back to home
-        </a>
+        </Link>
+        <div className="public-actions">
+          <ThemeToggle />
+          <Link className="quiet-link" href="/">
+            Back to Home
+          </Link>
+        </div>
       </header>
       <main className="login-main">
         <div className="login-panel">
@@ -87,7 +92,7 @@ export default function Login() {
           >
             <FieldGroup>
               <Field>
-                <FieldLabel htmlFor="handle">Your ATProto handle</FieldLabel>
+                <FieldLabel htmlFor="handle">Your ATProto Handle</FieldLabel>
                 <Input
                   id="handle"
                   placeholder="you.bsky.social"
@@ -101,7 +106,7 @@ export default function Login() {
               </Field>
             </FieldGroup>
             <Button type="submit" size="lg" disabled={busy}>
-              {busy ? "Opening your journal…" : "Open my journal"}
+              {busy ? "Opening your journal…" : "Open My Journal"}
             </Button>
           </form>
           <small>

@@ -41,3 +41,7 @@ The original shared Markdown composer remains intact, with shadcn Button, Input,
 ## Verification and limitations
 
 See [verification](docs/verification.md). Live PDS acceptance is outstanding. npm currently reports transitive advisories through the ATProto OAuth SDK's Zod 3 dependency; a major-version override would break its API and has not been forced. Resolve/review before production. Dependencies are locked for reproducibility.
+
+## Appearance
+
+The public pages follow the system light/dark setting and offer a header toggle. That choice is held only in the current client session and resets to the system on a full reload. Signed-in journal appearance is saved through Settings to the private ATProto Space. With no saved preference, the system/current theme is retained. No theme preferences are stored in browser storage or cookies.

@@ -238,13 +238,11 @@ describe("private journal storage", () => {
     });
   });
 
-  it("uses the light theme before any preference snapshot exists", async () => {
+  it("leaves the theme unset before any preference snapshot exists", async () => {
     const { session } = account((url) =>
       json(url.pathname.endsWith("getSpace") ? personal : { records: [] }),
     );
-    expect(await (await openJournal(session)).getPreferences()).toEqual({
-      theme: "light",
-    });
+    expect(await (await openJournal(session)).getPreferences()).toBeUndefined();
   });
 
   it("reuses a committed entry after a lost response and rejects mismatched retry data", async () => {

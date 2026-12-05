@@ -23,6 +23,7 @@ import {
 import { authClient } from "./auth";
 import { navigate } from "./navigation";
 import { openJournal, type Entry } from "./storage";
+import { useTheme } from "./theme";
 
 type Journal = Awaited<ReturnType<typeof openJournal>>;
 const date = (value: string) =>
@@ -41,7 +42,7 @@ export default function App() {
   const [createdAt, setCreatedAt] = useState(new Date().toISOString());
   const [preview, setPreview] = useState(false);
   const [settings, setSettings] = useState(false);
-  const [theme, setTheme] = useState<"light" | "dark">("light");
+  const { theme, setTheme } = useTheme();
   useEffect(() => {
     let active = true;
     void (async () => {
@@ -74,9 +75,6 @@ export default function App() {
       active = false;
     };
   }, []);
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-  }, [theme]);
   useEffect(() => {
     const listener = (event: BeforeUnloadEvent) => {
       if (title || body) {

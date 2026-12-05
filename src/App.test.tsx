@@ -44,11 +44,43 @@ vi.mock("@stygian/markdown-editor", () => ({
 afterEach(cleanup);
 beforeEach(() => {
   vi.resetAllMocks();
+  delete document.documentElement.dataset.theme;
+  document.documentElement.classList.remove("dark");
   mocks.init.mockResolvedValue({ session: { did: "did:plc:test" } });
   mocks.listEntries.mockResolvedValue([]);
   mocks.getPreferences.mockResolvedValue({ theme: "light" });
 });
 describe("journal workflow", () => {
+  it("applies a saved private preference over the system theme", async () => {
+    vi.stubGlobal(
+      "matchMedia",
+      vi.fn(() => ({
+        matches: true,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      })),
+    );
+    mocks.getPreferences.mockResolvedValue({ theme: "light" });
+    render(<App />);
+    await screen.findByLabelText("Entry title");
+    expect(document.documentElement.dataset.theme).toBe("light");
+    vi.unstubAllGlobals();
+  });
+  it("keeps the system theme when there is no saved preference", async () => {
+    vi.stubGlobal(
+      "matchMedia",
+      vi.fn(() => ({
+        matches: true,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      })),
+    );
+    mocks.getPreferences.mockResolvedValue(undefined);
+    render(<App />);
+    await screen.findByLabelText("Entry title");
+    expect(document.documentElement.dataset.theme).toBe("dark");
+    vi.unstubAllGlobals();
+  });
   it("revokes the session and returns to the separate login page on sign out", async () => {
     render(<App />);
     await screen.findByLabelText("Entry title");

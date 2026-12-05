@@ -251,7 +251,7 @@ export async function openJournal(session: OAuthSession) {
       const key = `entry-${Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("")}`;
       return { id: await create(ENTRY_COLLECTION, value, key), ...value };
     },
-    async getPreferences(): Promise<Preferences> {
+    async getPreferences(): Promise<Preferences | undefined> {
       const preferences = (await list(PREFERENCES_COLLECTION))
         .map((record) => {
           if (
@@ -270,7 +270,7 @@ export async function openJournal(session: OAuthSession) {
             Date.parse(b.createdAt) - Date.parse(a.createdAt) ||
             b.id.localeCompare(a.id),
         );
-      return { theme: preferences[0]?.theme ?? "light" };
+      return preferences[0] ? { theme: preferences[0].theme } : undefined;
     },
     async savePreferences(preferences: Preferences): Promise<void> {
       if (preferences.theme !== "light" && preferences.theme !== "dark")

@@ -34,7 +34,7 @@ describe("separate login page", () => {
     render(<Login />);
     await screen.findByRole("alert");
     expect(
-      (screen.getByLabelText("Your ATProto handle") as HTMLInputElement)
+      (screen.getByLabelText("Your ATProto Handle") as HTMLInputElement)
         .disabled,
     ).toBe(false);
   });
@@ -44,7 +44,7 @@ describe("separate login page", () => {
     render(<Login />);
     await waitFor(() =>
       expect(
-        (screen.getByLabelText("Your ATProto handle") as HTMLInputElement)
+        (screen.getByLabelText("Your ATProto Handle") as HTMLInputElement)
           .disabled,
       ).toBe(false),
     );
@@ -53,13 +53,13 @@ describe("separate login page", () => {
   });
   it("offers sign-in without any journal shell and submits the normalized handle", async () => {
     render(<Login />);
-    const input = await screen.findByLabelText("Your ATProto handle");
+    const input = await screen.findByLabelText("Your ATProto Handle");
     await waitFor(() =>
       expect((input as HTMLInputElement).disabled).toBe(false),
     );
     expect(screen.queryByRole("heading", { name: "Your journal" })).toBeNull();
     fireEvent.change(input, { target: { value: "  sam.example  " } });
-    fireEvent.click(screen.getByRole("button", { name: "Open my journal" }));
+    fireEvent.click(screen.getByRole("button", { name: "Open My Journal" }));
     await waitFor(() =>
       expect(mocks.redirect).toHaveBeenCalledWith("sam.example"),
     );
@@ -80,7 +80,7 @@ describe("separate login page", () => {
       expect(
         (
           screen.getByRole("button", {
-            name: "Open my journal",
+            name: "Open My Journal",
           }) as HTMLButtonElement
         ).disabled,
       ).toBe(false),
@@ -90,11 +90,11 @@ describe("separate login page", () => {
     mocks.redirect.mockRejectedValue(new Error("offline"));
     render(<Login />);
     const input = screen.getByLabelText(
-      "Your ATProto handle",
+      "Your ATProto Handle",
     ) as HTMLInputElement;
     await waitFor(() => expect(input.disabled).toBe(false));
     fireEvent.change(input, { target: { value: "sam.example" } });
-    fireEvent.click(screen.getByRole("button", { name: "Open my journal" }));
+    fireEvent.click(screen.getByRole("button", { name: "Open My Journal" }));
     await screen.findByRole("alert");
     expect(input.value).toBe("sam.example");
   });
