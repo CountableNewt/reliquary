@@ -17,6 +17,7 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://reliquary.at"),
   openGraph: {
     type: "website",
+    url: "https://reliquary.at/",
     siteName: "Reliquary",
     title,
     description,
