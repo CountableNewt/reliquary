@@ -49,3 +49,11 @@ The production origin is already a project Config variable. Use the canonical cu
 ## Responsive follow-up deployed
 
 Deployment `dpl_2tsFWgwNY9Nvik2oNx4oKY5EPr6C` (`https://reliquary-oyw1rmfie-sam-clemente-s-team.vercel.app`) serves source `5005c73` at `https://reliquary.at`. After checking that the user's composer was empty, the signed-in tab was refreshed and verified at its actual 901px width: computed grid is a single 901px column with no horizontal overflow. The journal session restored successfully and the live stacked layout was visually inspected. No entry was written or removed.
+
+## Two-column follow-up
+
+Source `347f069` replaces the three-column layout with navigation and entries in one sidebar beside the editor. Two columns remain above 900px; at 900px and below, the layout stacks. The sticky sidebar is exactly 100dvh, with a shrinking, independently scrolling entry section and fixed navigation/privacy sections. Short desktop windows use tighter spacing. Mobile list scrolling is scoped to the entry list so Markdown ordered lists are unaffected.
+
+All 48 tests, formatting and production build passed. Chrome layout probes with 100 synthetic entries checked widths 390, 675, 900, 901, 1200 and 1440px, including a 901×500 viewport: desktop sidebar height matches the viewport, entry scrolling works, and there is no horizontal overflow. These are DOM/CSS probes, not private PDS writes.
+
+Vercel deployment `dpl_HqhKMkWsRaugfjmSxekDsEFM9TKR` is READY and aliased to https://reliquary.at (unique URL https://reliquary-lrdzkfjve-sam-clemente-s-team.vercel.app).
