@@ -1,6 +1,10 @@
 @import "tailwindcss";
 @import "@stygian/markdown-editor/styles";
 :root {
+  --type-caption: 0.875rem;
+  --type-body: 1rem;
+  --type-heading: 2rem;
+  --type-display: 4rem;
   font-family: Arial, sans-serif;
   color: #493720;
   background: #f7f3eb;
@@ -11,6 +15,8 @@
   --green: #586439;
   --selected: #e7e7d7;
   --ink: #493720;
+  font-size: 100%;
+  line-height: 1.6;
 }
 * {
   box-sizing: border-box;
@@ -73,16 +79,16 @@ a {
 }
 .wordmark {
   font:
-    40px Georgia,
+    var(--type-heading) Georgia,
     serif;
-  letter-spacing: -1.5px;
+  letter-spacing: -0.02em;
 }
 .wordmark span {
   display: block;
   font:
-    12px Arial,
+    var(--type-caption) Arial,
     sans-serif;
-  letter-spacing: 1px;
+  letter-spacing: -0.02em;
   color: var(--muted);
   margin: 12px 0 50px;
 }
@@ -93,7 +99,7 @@ a {
   padding: 13px 15px;
   border-radius: 7px;
   text-align: left;
-  font-size: 14px;
+  font-size: var(--type-body);
 }
 .nav small {
   margin-left: auto;
@@ -107,16 +113,16 @@ a {
   border-top: 1px solid var(--line);
 }
 .privacy > span {
-  font-size: 30px;
+  font-size: var(--type-heading);
 }
 .privacy p {
   font:
-    18px/1.6 Georgia,
+    var(--type-body)/1.6 Georgia,
     serif;
   margin: 15px 0;
 }
 .privacy small {
-  font-size: 11px;
+  font-size: var(--type-caption);
   line-height: 1.7;
   color: var(--muted);
   display: block;
@@ -137,17 +143,17 @@ header {
 }
 h1 {
   font:
-    28px Georgia,
+    var(--type-heading) Georgia,
     serif;
   margin: 0;
-  letter-spacing: -0.8px;
+  letter-spacing: -0.02em;
 }
 button[data-variant="default"] {
   background: var(--green);
   color: #fffdf6;
   border-radius: 7px;
   padding: 12px 17px;
-  font-size: 13px;
+  font-size: var(--type-body);
   white-space: nowrap;
   box-shadow: 0 1px 2px #302d1e15;
 }
@@ -156,7 +162,7 @@ button[data-variant="default"]:hover:not(:disabled) {
 }
 .list-caption {
   font:
-    13px/1.5 Arial,
+    var(--type-caption)/1.5 Arial,
     sans-serif;
   color: var(--muted);
   margin: 20px 0 30px;
@@ -179,13 +185,13 @@ ol {
 }
 .entry strong {
   font:
-    22px Georgia,
+    var(--type-body) Georgia,
     serif;
   display: block;
 }
 .entry time {
   font:
-    11px Arial,
+    var(--type-caption) Arial,
     sans-serif;
   color: var(--muted);
   display: block;
@@ -193,7 +199,7 @@ ol {
 }
 .entry p {
   font:
-    14px/1.5 Georgia,
+    var(--type-body)/1.5 Georgia,
     serif;
   color: var(--muted);
   margin: 13px 0 0;
@@ -204,19 +210,19 @@ ol {
   color: var(--muted);
 }
 .empty > span {
-  font-size: 42px;
+  font-size: var(--type-heading);
   color: #a0a583;
 }
 .empty h2 {
   font:
-    22px Georgia,
+    var(--type-body) Georgia,
     serif;
   color: var(--ink);
   margin-top: 25px;
 }
 .empty p {
   font:
-    15px/1.7 Georgia,
+    var(--type-body)/1.7 Georgia,
     serif;
 }
 .paper {
@@ -231,29 +237,9 @@ ol {
   box-shadow: 0 3px 12px #6f583807;
   overflow-wrap: anywhere;
 }
-.welcome {
-  margin: auto;
-  text-align: center;
-  width: 100%;
-  max-width: 370px;
-  padding: 35px 0;
-}
 .flourish {
   color: #939b71;
-  font-size: 50px;
-}
-.welcome h2 {
-  font:
-    52px/1.1 Georgia,
-    serif;
-  letter-spacing: -2px;
-  margin: 25px 0;
-}
-.welcome p {
-  font:
-    18px/1.8 Georgia,
-    serif;
-  color: var(--muted);
+  font-size: var(--type-heading);
 }
 form {
   display: flex;
@@ -264,7 +250,7 @@ form {
   max-width: 300px;
 }
 form label {
-  font-size: 12px;
+  font-size: var(--type-body);
 }
 form input {
   padding: 13px;
@@ -274,18 +260,12 @@ form input {
   color: var(--ink);
   width: 100%;
 }
-.welcome small {
-  font:
-    11px/1.8 Arial,
-    sans-serif;
-  color: var(--muted);
-}
 .paper-top {
   display: flex;
   justify-content: space-between;
   gap: 15px;
   font:
-    12px Arial,
+    var(--type-caption) Arial,
     sans-serif;
   color: var(--muted);
   margin: 4px 0 32px;
@@ -296,10 +276,10 @@ form input {
 .title,
 .entry-title {
   font:
-    42px/1.2 Georgia,
+    var(--type-heading)/1.2 Georgia,
     serif;
   color: var(--ink);
-  letter-spacing: -1px;
+  letter-spacing: -0.02em;
   background: none;
   border: 0;
   width: 100%;
@@ -314,7 +294,7 @@ form input {
   justify-content: space-between;
   border-block: 1px solid var(--line);
   padding: 13px 0;
-  font-size: 12px;
+  font-size: var(--type-body);
   color: var(--muted);
 }
 .toolbar button {
@@ -327,7 +307,7 @@ form input {
 }
 .editor textarea {
   font:
-    19px/1.8 Georgia,
+    var(--type-body)/1.8 Georgia,
     serif !important;
 }
 .paper footer {
@@ -340,14 +320,14 @@ form input {
   margin-top: auto;
 }
 .paper footer small {
-  font-size: 11px;
+  font-size: var(--type-caption);
   color: var(--muted);
 }
 .error {
   background: #f2ded3;
   color: #793622;
   padding: 15px;
-  font-size: 13px;
+  font-size: var(--type-body);
   line-height: 1.5;
   border-radius: 6px;
   margin-bottom: 20px;
@@ -373,7 +353,7 @@ form input {
 }
 .paper > h2:not(.entry-title) {
   font:
-    32px Georgia,
+    var(--type-heading) Georgia,
     serif;
 }
 .paper > p {
@@ -408,7 +388,7 @@ form input {
     padding: 30px 17px;
   }
   .wordmark {
-    font-size: 34px;
+    font-size: var(--type-heading);
   }
   .entry-list {
     padding: 35px 18px;
@@ -418,14 +398,11 @@ form input {
     flex-direction: column;
   }
   h1 {
-    font-size: 27px;
+    font-size: var(--type-heading);
   }
   .paper {
     padding: 30px 24px;
     margin: 18px 13px;
-  }
-  .welcome h2 {
-    font-size: 43px;
   }
   .paper-top span {
     display: none;
@@ -444,7 +421,7 @@ form input {
     gap: 25px;
   }
   .wordmark {
-    font-size: 30px;
+    font-size: var(--type-heading);
   }
   .wordmark span,
   .privacy,
@@ -474,7 +451,7 @@ form input {
     display: none;
   }
   .empty p {
-    font-size: 14px;
+    font-size: var(--type-body);
   }
   ol {
     max-height: 220px;
@@ -484,7 +461,7 @@ form input {
     padding: 15px 10px;
   }
   .entry strong {
-    font-size: 20px;
+    font-size: var(--type-body);
   }
   .entry p {
     display: none;
@@ -494,18 +471,9 @@ form input {
     margin: 16px;
     padding: 28px 22px;
   }
-  .welcome {
-    padding: 10px 0;
-  }
-  .welcome h2 {
-    font-size: 40px;
-  }
-  .welcome p {
-    font-size: 16px;
-  }
   .title,
   .entry-title {
-    font-size: 34px;
+    font-size: var(--type-heading);
   }
   .paper footer {
     align-items: end;
@@ -529,12 +497,12 @@ form input {
 .paper .typeset-block-editor p,
 .paper .typeset-block-editor blockquote,
 .paper .typeset-block-editor li {
-  font-size: 19px;
+  font-size: var(--type-body);
   line-height: 1.8;
 }
 .paper .typeset-block-editor button {
   font-family: Arial, sans-serif;
-  font-size: 13px;
+  font-size: var(--type-body);
 }
 
 .composer-fields {
@@ -574,18 +542,18 @@ form input {
 }
 .empty [data-slot="empty-title"] {
   font:
-    22px Georgia,
+    var(--type-body) Georgia,
     serif;
   color: var(--ink);
 }
 .empty [data-slot="empty-description"] {
   font:
-    15px/1.7 Georgia,
+    var(--type-body)/1.7 Georgia,
     serif;
   color: var(--muted);
 }
 .empty [data-slot="empty-header"] > span {
-  font-size: 42px;
+  font-size: var(--type-heading);
   color: #a0a583;
 }
 .theme[data-slot="field"] {
@@ -617,12 +585,12 @@ form input {
 }
 .public-wordmark {
   font:
-    48px/1.1 Georgia,
+    var(--type-heading)/1.1 Georgia,
     serif;
-  letter-spacing: -1.7px;
+  letter-spacing: -0.02em;
 }
 .public-header [data-slot="button"] {
-  font-size: 18px;
+  font-size: var(--type-body);
 }
 .landing-main {
   flex: 1;
@@ -635,35 +603,35 @@ form input {
   display: block;
   color: #939b71;
   font:
-    64px/1 Georgia,
+    var(--type-heading)/1 Georgia,
     serif;
   margin-bottom: 24px;
 }
 .landing-hero h1 {
   font:
-    clamp(48px, 7.2vw, 108px)/1.13 Georgia,
+    var(--type-display)/1.13 Georgia,
     serif;
-  letter-spacing: -4px;
+  letter-spacing: -0.02em;
   margin: 0 0 27px;
 }
 .landing-hero > p {
   font:
-    clamp(20px, 2.4vw, 34px)/1.5 Georgia,
+    var(--type-body)/1.5 Georgia,
     serif;
   margin: 0 auto 45px;
   max-width: 1250px;
 }
 .landing-hero [data-slot="button"] {
-  min-height: 72px;
-  padding: 14px 48px;
+  min-height: 2.75rem;
+  padding: 0.75rem 1.5rem;
   font:
-    32px Georgia,
+    var(--type-body) Georgia,
     serif;
   border-radius: 13px;
 }
 .landing-hero .landing-whisper {
   font:
-    italic 26px/1.5 Georgia,
+    italic var(--type-body)/1.5 Georgia,
     serif;
   margin: 26px 0 0;
 }
@@ -676,14 +644,14 @@ form input {
 }
 .landing-features h2 {
   font:
-    36px/1.2 Georgia,
+    var(--type-heading)/1.2 Georgia,
     serif;
-  letter-spacing: -0.7px;
+  letter-spacing: -0.02em;
   margin: 0 0 22px;
 }
 .landing-features p {
   font:
-    26px/1.45 Georgia,
+    var(--type-body)/1.45 Georgia,
     serif;
   margin: 0;
 }
@@ -696,13 +664,13 @@ form input {
   border-top: 1px solid var(--line);
 }
 .public-footer .public-wordmark {
-  font-size: 30px;
-  letter-spacing: -0.8px;
+  font-size: var(--type-body);
+  letter-spacing: -0.02em;
 }
 .public-footer p {
   margin: 0;
   font:
-    14px/1.6 Arial,
+    var(--type-caption)/1.6 Arial,
     sans-serif;
 }
 .login-main {
@@ -719,14 +687,14 @@ form input {
 }
 .login-panel h1 {
   font:
-    54px/1.15 Georgia,
+    var(--type-heading)/1.15 Georgia,
     serif;
-  letter-spacing: -1.8px;
+  letter-spacing: -0.02em;
   margin: 24px 0;
 }
 .login-panel > p {
   font:
-    19px/1.7 Georgia,
+    var(--type-body)/1.7 Georgia,
     serif;
   color: var(--muted);
 }
@@ -737,7 +705,7 @@ form input {
 .login-panel small {
   display: block;
   font:
-    12px/1.8 Arial,
+    var(--type-caption)/1.8 Arial,
     sans-serif;
   color: var(--muted);
 }
@@ -759,13 +727,13 @@ form input {
 }
 .auth-gate h1 {
   font:
-    38px/1.2 Georgia,
+    var(--type-heading)/1.2 Georgia,
     serif;
 }
 .auth-gate p {
   max-width: 480px;
   font:
-    17px/1.7 Georgia,
+    var(--type-body)/1.7 Georgia,
     serif;
 }
 .auth-callback {
@@ -778,22 +746,22 @@ form input {
     padding: 28px 36px;
   }
   .public-wordmark {
-    font-size: 40px;
+    font-size: var(--type-heading);
   }
   .landing-hero {
     padding: 65px 0;
   }
   .landing-hero h1 {
-    letter-spacing: -2.5px;
+    letter-spacing: -0.02em;
   }
   .landing-features {
     gap: 30px;
   }
   .landing-features h2 {
-    font-size: 29px;
+    font-size: var(--type-heading);
   }
   .landing-features p {
-    font-size: 21px;
+    font-size: var(--type-body);
   }
 }
 @media (max-width: 700px) {
@@ -801,36 +769,36 @@ form input {
     padding: 24px;
   }
   .public-wordmark {
-    font-size: 34px;
+    font-size: var(--type-heading);
   }
   .public-header [data-slot="button"] {
-    font-size: 14px;
+    font-size: var(--type-body);
   }
   .landing-hero {
     padding: 58px 0 45px;
   }
   .landing-flourish {
-    font-size: 48px;
+    font-size: var(--type-heading);
   }
   .landing-hero h1 {
-    font-size: 54px;
-    letter-spacing: -2px;
+    font-size: var(--type-heading);
+    letter-spacing: -0.02em;
     max-width: 400px;
     margin: 0 auto 25px;
   }
   .landing-hero > p {
-    font-size: 21px;
+    font-size: var(--type-body);
     line-height: 1.6;
     margin-bottom: 28px;
   }
   .landing-hero [data-slot="button"] {
-    font-size: 22px;
-    min-height: 54px;
-    padding: 12px 25px;
+    font-size: var(--type-body);
+    min-height: 2.75rem;
+    padding: 0.75rem 1.5rem;
     border-radius: 9px;
   }
   .landing-hero .landing-whisper {
-    font-size: 18px;
+    font-size: var(--type-body);
     margin-top: 24px;
   }
   .landing-features {
@@ -839,11 +807,11 @@ form input {
     padding: 35px 0 40px;
   }
   .landing-features h2 {
-    font-size: 28px;
+    font-size: var(--type-heading);
     margin-bottom: 12px;
   }
   .landing-features p {
-    font-size: 20px;
+    font-size: var(--type-body);
   }
   .public-footer {
     align-items: start;
@@ -852,29 +820,29 @@ form input {
     padding-top: 25px;
   }
   .public-footer p {
-    font-size: 12px;
+    font-size: var(--type-caption);
   }
   .login-main {
     padding: 55px 0;
   }
   .login-panel h1 {
-    font-size: 44px;
+    font-size: var(--type-heading);
   }
   .login-panel > p {
-    font-size: 18px;
+    font-size: var(--type-body);
   }
 }
 .public-wordmark > span {
   display: block;
   font:
-    12px/1.5 Arial,
+    var(--type-caption)/1.5 Arial,
     sans-serif;
-  letter-spacing: 1px;
+  letter-spacing: -0.02em;
   color: var(--muted);
   margin-top: 10px;
 }
 .quiet-link {
-  font-size: 14px;
+  font-size: var(--type-body);
   color: var(--muted);
 }
 .quiet-link:hover {
@@ -882,4 +850,34 @@ form input {
 }
 .landing-hero a[data-slot="button"] {
   color: var(--color-primary-foreground);
+}
+
+/* A 1rem body with 2× octave steps; small print stays secondary. */
+[data-slot="button"],
+[data-slot="input"],
+[data-slot="native-select"],
+[data-slot="field-label"],
+[data-slot="label"],
+[data-slot="alert"],
+[data-slot="alert-description"] {
+  font-size: var(--type-body);
+}
+[data-slot="field-description"] {
+  font-size: var(--type-caption);
+}
+.paper .typeset-block-editor h1,
+.paper .typeset-block-editor h2 {
+  font-size: var(--type-heading);
+  line-height: 1.25;
+}
+.paper .typeset-block-editor h3,
+.paper .typeset-block-editor h4,
+.paper .typeset-block-editor h5,
+.paper .typeset-block-editor h6 {
+  font-size: var(--type-body);
+  font-weight: 600;
+  line-height: 1.5;
+}
+.entry-list header {
+  flex-wrap: wrap;
 }
