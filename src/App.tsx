@@ -53,24 +53,8 @@ export default function App() {
           if (active) navigate("/login/");
           return;
         }
-        const { scope: granted } = await result.session.getTokenInfo();
-        if (
-          !granted.split(" ").some((permission) => {
-            const [resource, query] = permission.split("?");
-            const params = new URLSearchParams(query);
-            return (
-              resource === "space:at.reliquary.journal" &&
-              params.get("authority") === "self" &&
-              params.getAll("action").includes("update")
-            );
-          })
-        ) {
-          if (active)
-            setError(
-              "Sign in again to allow automatic saving of updates in your private journal.",
-            );
-          return;
-        }
+        // The PDS authorizes each private operation. A provider may normalize
+        // returned OAuth scope strings; they are not a reliable client-side gate.
         const store = await openJournal(result.session);
         const [rows, prefs] = await Promise.all([
           store.listEntries(),

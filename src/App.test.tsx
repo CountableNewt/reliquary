@@ -195,23 +195,35 @@ describe("journal workflow", () => {
       (screen.getByLabelText("Journal body") as HTMLTextAreaElement).value,
     ).toBe("New words");
   });
-  it("requests renewed private update consent before opening an old read/create session", async () => {
-    mocks.init.mockResolvedValue({
-      session: {
-        getTokenInfo: async () => ({
-          scope:
-            "atproto space:at.reliquary.journal?authority=self&action=create",
-        }),
-      },
-    });
+  it.each([
+    "atproto space:at.reliquary.journal?authority=did:plc:test&action=update",
+    "atproto space:at.reliquary.journal?authority=self",
+    "atproto space:at.reliquary.journal?authority=self&action=read_self&action=create",
+  ])(
+    "opens the verified private journal without rejecting a provider scope representation: %s",
+    async (scope) => {
+      mocks.init.mockResolvedValue({
+        session: { did: "did:plc:test", getTokenInfo: async () => ({ scope }) },
+      });
+      render(<App />);
+      await screen.findByLabelText("Entry Title");
+      expect(screen.queryByText(/Sign in again to allow/)).toBeNull();
+      expect(mocks.saveEntry).not.toHaveBeenCalled();
+    },
+  );
+  it("keeps refused PDS writes visibly unsaved without blocking journal sign-in", async () => {
+    mocks.saveEntry.mockRejectedValue(new Error("InsufficientScope"));
     render(<App />);
+    fireEvent.change(await screen.findByLabelText("Entry Title"), {
+      target: { value: "Retained" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "+ New Entry" }));
     await screen.findByRole("alert");
-    expect(screen.queryByLabelText("Entry Title")).toBeNull();
     expect(
-      screen
-        .getByRole("link", { name: "Return to Sign In" })
-        .getAttribute("href"),
-    ).toBe("/login/?reauth=1");
+      (screen.getByLabelText("Entry Title") as HTMLInputElement).value,
+    ).toBe("Retained");
+    expect(screen.queryByText("Saved to your private Space.")).toBeNull();
+    expect(screen.getByRole("button", { name: "Retry Save" })).toBeTruthy();
   });
   it("opens no composer when private storage cannot be verified", async () => {
     mocks.listEntries.mockRejectedValue(new Error("unsafe policy"));

@@ -76,3 +76,10 @@ The user permits requests to external font services. The available official pack
 ## Consent renewal recovery — 2026-12-05
 
 The reported message was the explicit old-grant gate, not a failed Northsky login response. Refresh preserves existing read/create grants. The recovery action now reads “Return to Sign In”; `/login/?reauth=1` skips stale-session restoration and explicitly passes `prompt: consent` to the SDK so the provider shows fresh permission review. The configured personal Space scope remains unchanged. Regression coverage verifies the prompt and stale-session bypass; all 62 tests, formatting and build pass. Authenticated Northsky browser inspection was blocked by automatic approval review; user consent completion remains manual. Tangled issue commenting remains unavailable until its expired CLI grant is renewed.
+
+
+## Provider-normalized grant regression — 2026-12-05
+
+The client incorrectly required the literal `authority=self` plus explicit `action=update` in returned token scopes. The official OAuth scope implementation resolves `self` to the account DID at token issuance, so the syntactic check could reject a valid newly authorized session. The check is removed: the session and PDS authorize owner-bound private operations, and exact personal Space policy verification remains unchanged. No public fallback, broader requested scope, or backend was added. Regression tests cover DID authorities, implicit actions, old read/create grants, rejected private writes with retained drafts, and failed policy verification. Returned scope strings are not used as an authorization oracle. Older release notes describing the client scope gate are superseded by this fix.
+
+65 tests, formatting and production build pass. Isolated Chrome with a canonical owner-DID grant verified journal access, autosave and Settings without live private writes.
