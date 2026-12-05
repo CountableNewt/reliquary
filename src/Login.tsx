@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { ThemeToggle } from "./ThemeToggle";
 import { useEffect, useState } from "react";
-import { authClient } from "./auth";
+import { restoreOAuthSession, startOAuthSignIn } from "./auth";
 import { navigate } from "./navigation";
 import { Button } from "./components/ui/button";
 import { AccountInput } from "./AccountInput";
@@ -24,7 +24,7 @@ export default function Login() {
       return;
     }
     void Promise.resolve()
-      .then(() => authClient().initRestore())
+      .then(() => restoreOAuthSession())
       .then(
         (result) => {
           if (active) {
@@ -81,14 +81,7 @@ export default function Login() {
               setBusy(true);
               setError("");
               try {
-                const renewing =
-                  new URLSearchParams(window.location.search).get("reauth") ===
-                  "1";
-                if (renewing)
-                  await authClient().signInRedirect(handle.trim(), {
-                    prompt: "consent",
-                  });
-                else await authClient().signInRedirect(handle.trim());
+                await startOAuthSignIn(handle.trim());
               } catch {
                 setError(
                   "Sign-in could not start. Check your handle and try again.",

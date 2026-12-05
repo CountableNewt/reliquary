@@ -12,7 +12,7 @@ import {
   EmptyTitle,
   EmptyDescription,
 } from "./components/ui/empty";
-import { authClient } from "./auth";
+import { authClient, restoreOAuthSession } from "./auth";
 import { navigate } from "./navigation";
 import { openJournal, type Entry } from "./storage";
 import { useTheme } from "./theme";
@@ -57,9 +57,9 @@ export default function App() {
     let active = true;
     void (async () => {
       try {
-        const result = await authClient().initRestore();
+        const result = await restoreOAuthSession();
         if (!result) {
-          if (active) navigate("/login/");
+          if (active) navigate("/login/?reauth=1");
           return;
         }
         // The PDS authorizes each private operation. A provider may normalize
@@ -115,7 +115,7 @@ export default function App() {
     setBusy(true);
     try {
       if (!(await autosave.flush())) return;
-      const current = await authClient().initRestore();
+      const current = await restoreOAuthSession();
       if (current) await authClient().revoke(current.session.did);
       navigate("/login/");
     } catch {
@@ -250,15 +250,17 @@ export default function App() {
             <ol>
               {entries.map((entry, index) => (
                 <li key={entry.id}>
-                  <div className="entry-row">
+                  <div
+                    className={
+                      autosave.draft.id === entry.id ||
+                      entry.id.endsWith(`/${autosave.draft.id}`)
+                        ? "entry-row chosen"
+                        : "entry-row"
+                    }
+                  >
                     <Button
                       variant="ghost"
-                      className={
-                        autosave.draft.id === entry.id ||
-                        entry.id.endsWith(`/${autosave.draft.id}`)
-                          ? "entry chosen"
-                          : "entry"
-                      }
+                      className="entry"
                       onClick={() => switchEntry(entry)}
                     >
                       <strong>{entry.title}</strong>

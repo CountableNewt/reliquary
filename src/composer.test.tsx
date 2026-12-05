@@ -11,16 +11,14 @@ const mocks = vi.hoisted(() => ({
   savePreferences: vi.fn(),
 }));
 vi.mock("./auth", () => ({
-  authClient: () => ({
-    initRestore: async () => ({
-      session: {
-        did: "did:plc:test",
-        getTokenInfo: async () => ({
-          scope:
-            "atproto space:at.reliquary.journal?authority=self&action=update",
-        }),
-      },
-    }),
+  restoreOAuthSession: async () => ({
+    session: {
+      did: "did:plc:test",
+      getTokenInfo: async () => ({
+        scope:
+          "atproto space:at.reliquary.journal?authority=self&action=update",
+      }),
+    },
   }),
 }));
 vi.mock("./useAccountProfile", () => ({

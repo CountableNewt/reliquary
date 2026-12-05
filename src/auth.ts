@@ -1,6 +1,9 @@
-import { BrowserOAuthClient } from "@atproto/oauth-client-browser";
-export const scope =
-  "atproto space:at.reliquary.journal?authority=self&action=read_self&action=create&action=update&action=delete&manage=create";
+import {
+  BrowserOAuthClient,
+  oauthClientMetadataSchema,
+} from "@atproto/oauth-client-browser";
+import metadata from "./oauth-metadata.json";
+export const scope = metadata.scope;
 let client: BrowserOAuthClient | undefined;
 let callbackPromise: ReturnType<BrowserOAuthClient["init"]> | undefined;
 
@@ -16,7 +19,13 @@ export function hasOAuthCallback(location: { search: string; hash: string }) {
 
 /** StrictMode can mount twice; an OAuth authorization code must be consumed once. */
 export function completeOAuthCallback() {
-  return (callbackPromise ??= authClient().init());
+  return (callbackPromise ??= authClient()
+    .init()
+    .then((result) => {
+      if (!result || result.state !== metadataVersion()) return undefined;
+      localStorage.setItem(sessionKey(result.session.did), metadataVersion());
+      return result;
+    }));
 }
 export function authClient() {
   if (client) return client;
@@ -24,20 +33,39 @@ export function authClient() {
   const loopback = window.location.hostname === "127.0.0.1";
   client = new BrowserOAuthClient({
     handleResolver: "https://bsky.social",
-    clientMetadata: {
+    clientMetadata: oauthClientMetadataSchema.parse({
       client_id: loopback
         ? `http://localhost?redirect_uri=${encodeURIComponent(origin + "/")}&scope=${encodeURIComponent(scope)}`
         : origin + "/oauth-client-metadata.json",
-      client_name: "Reliquary",
+      ...metadata,
       client_uri: loopback ? undefined : origin,
       redirect_uris: [origin + "/"],
-      scope,
-      grant_types: ["authorization_code", "refresh_token"],
-      response_types: ["code"],
-      token_endpoint_auth_method: "none",
-      application_type: "web",
-      dpop_bound_access_tokens: true,
-    },
+    }),
   });
   return client;
+}
+
+const sessionKey = (did: string) => `reliquary.oauth.metadata:${did}`;
+
+function metadataVersion() {
+  return JSON.stringify(authClient().clientMetadata);
+}
+
+/** Consent belongs to the metadata used to start authorization, not returned scopes. */
+export async function restoreOAuthSession() {
+  const result = await authClient().initRestore();
+  if (!result) return undefined;
+  if (
+    localStorage.getItem(sessionKey(result.session.did)) !== metadataVersion()
+  ) {
+    return undefined;
+  }
+  return result;
+}
+
+export async function startOAuthSignIn(handle: string) {
+  return authClient().signInRedirect(handle, {
+    prompt: "consent",
+    state: metadataVersion(),
+  });
 }

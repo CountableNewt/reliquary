@@ -212,8 +212,9 @@ ol {
   border: 0;
   border-radius: 6px;
 }
-.entry:hover,
-.chosen {
+.entry-row:hover,
+.entry-row:focus-within,
+.entry-row.chosen {
   background: var(--selected);
 }
 .entry strong {
@@ -938,6 +939,7 @@ body * {
   white-space: nowrap;
 }
 .entry-row {
+  border-radius: 6px;
   display: flex;
   align-items: flex-start;
   gap: 4px;
@@ -994,4 +996,9 @@ body * {
 }
 .created-time {
   padding-bottom: 0.5rem;
+}
+
+.entry-row .entry,
+.entry-row .entry-delete {
+  background: transparent;
 }

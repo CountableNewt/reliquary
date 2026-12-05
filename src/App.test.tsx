@@ -19,7 +19,8 @@ const mocks = vi.hoisted(() => ({
   revoke: vi.fn(),
 }));
 vi.mock("./auth", () => ({
-  authClient: () => ({ initRestore: mocks.init, revoke: mocks.revoke }),
+  restoreOAuthSession: mocks.init,
+  authClient: () => ({ revoke: mocks.revoke }),
 }));
 vi.mock("./navigation", () => ({ navigate: mocks.navigate }));
 vi.mock("./useAccountProfile", () => ({
@@ -135,7 +136,9 @@ describe("journal workflow", () => {
   it("redirects signed-out visitors without rendering the journal shell", async () => {
     mocks.init.mockResolvedValue(undefined);
     render(<App />);
-    await waitFor(() => expect(mocks.navigate).toHaveBeenCalledWith("/login/"));
+    await waitFor(() =>
+      expect(mocks.navigate).toHaveBeenCalledWith("/login/?reauth=1"),
+    );
     expect(screen.queryByRole("heading", { name: "Your Journal" })).toBeNull();
     expect(screen.queryByLabelText("Your ATProto handle")).toBeNull();
     expect(screen.queryByLabelText("Entry Title")).toBeNull();
@@ -307,6 +310,21 @@ describe("entry management", () => {
       screen.getByRole("button", { name: "Delete Entry: Earlier" }),
     );
     expect(mocks.deleteEntry).not.toHaveBeenCalled();
+  });
+  it("highlights the shared row containing both selection and deletion controls", async () => {
+    mocks.listEntries.mockResolvedValue([row]);
+    render(<App />);
+    const select = await screen.findByRole("button", { name: /^Earlier/ });
+    fireEvent.click(select);
+    await screen.findByDisplayValue("Earlier");
+    const container = select.closest(".entry-row")!;
+    expect(container.classList.contains("chosen")).toBe(true);
+    expect(
+      container.contains(
+        screen.getByRole("button", { name: "Delete Entry: Earlier" }),
+      ),
+    ).toBe(true);
+    expect(select.classList.contains("chosen")).toBe(false);
   });
   it("waits for pending writes before deleting the active entry and resetting the composer", async () => {
     mocks.listEntries.mockResolvedValue([row]);

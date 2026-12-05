@@ -1,0 +1,9 @@
+{
+  "client_name": "Reliquary",
+  "scope": "atproto space:at.reliquary.journal?authority=self&action=read_self&action=create&action=update&action=delete&manage=create",
+  "grant_types": ["authorization_code", "refresh_token"],
+  "response_types": ["code"],
+  "token_endpoint_auth_method": "none",
+  "application_type": "web",
+  "dpop_bound_access_tokens": true
+}

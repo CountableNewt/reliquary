@@ -14,10 +14,8 @@ const mocks = vi.hoisted(() => ({
   navigate: vi.fn(),
 }));
 vi.mock("./auth", () => ({
-  authClient: () => ({
-    initRestore: mocks.restore,
-    signInRedirect: mocks.redirect,
-  }),
+  restoreOAuthSession: mocks.restore,
+  startOAuthSignIn: mocks.redirect,
 }));
 vi.mock("./navigation", () => ({ navigate: mocks.navigate }));
 afterEach(cleanup);
@@ -55,9 +53,7 @@ describe("separate login page", () => {
     });
     fireEvent.click(screen.getByRole("button", { name: "Open My Journal" }));
     await waitFor(() =>
-      expect(mocks.redirect).toHaveBeenCalledWith("sam.example", {
-        prompt: "consent",
-      }),
+      expect(mocks.redirect).toHaveBeenCalledWith("sam.example"),
     );
   });
   it("offers sign-in without any journal shell and submits the normalized handle", async () => {
