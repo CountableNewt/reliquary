@@ -119,7 +119,7 @@ export default function Login() {
           <small>
             Stored in an owner-only ATProto Space.
             <br />
-            No public posts. No analytics. No remote images.
+            No public posts. No analytics.
           </small>
         </div>
       </main>

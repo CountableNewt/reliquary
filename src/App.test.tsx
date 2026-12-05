@@ -21,6 +21,16 @@ vi.mock("./auth", () => ({
   authClient: () => ({ initRestore: mocks.init, revoke: mocks.revoke }),
 }));
 vi.mock("./navigation", () => ({ navigate: mocks.navigate }));
+vi.mock("./useAccountProfile", () => ({
+  useAccountProfile: () => ({
+    profile: {
+      did: "did:plc:test",
+      handle: "test.example",
+      displayName: "Test Account",
+    },
+    loading: false,
+  }),
+}));
 vi.mock("./storage", () => ({ openJournal: async () => mocks }));
 vi.mock("@stygian/markdown-editor", () => ({
   MarkdownBlockEditor: ({

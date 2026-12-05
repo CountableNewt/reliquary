@@ -21,6 +21,8 @@ import { openJournal, type Entry } from "./storage";
 import { useTheme } from "./theme";
 import { useAutosave } from "./useAutosave";
 import JournalSettings from "./JournalSettings";
+import { ProfileCard } from "./ProfileCard";
+import { useAccountProfile } from "./useAccountProfile";
 
 type Journal = Awaited<ReturnType<typeof openJournal>>;
 const date = (value: string) =>
@@ -30,6 +32,8 @@ const date = (value: string) =>
   });
 export default function App() {
   const [journal, setJournal] = useState<Journal>();
+  const [accountDid, setAccountDid] = useState<string>();
+  const account = useAccountProfile(accountDid);
   const [entries, setEntries] = useState<Entry[]>([]);
   const [busy, setBusy] = useState(true);
   const [error, setError] = useState("");
@@ -61,6 +65,7 @@ export default function App() {
           store.getPreferences(),
         ]);
         if (active) {
+          setAccountDid(result.session.did);
           setJournal(store);
           setEntries(rows);
           if (prefs) setTheme(prefs.theme);
@@ -159,6 +164,11 @@ export default function App() {
             </Button>
           </nav>
         </div>
+        <ProfileCard
+          profile={account.profile}
+          avatar={account.avatar}
+          loading={account.loading}
+        />
         <section className="entry-list">
           <header>
             <h1>Your Journal</h1>

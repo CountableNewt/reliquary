@@ -22,6 +22,16 @@ vi.mock("./auth", () => ({
     }),
   }),
 }));
+vi.mock("./useAccountProfile", () => ({
+  useAccountProfile: () => ({
+    profile: {
+      did: "did:plc:test",
+      handle: "test.example",
+      displayName: "Test Account",
+    },
+    loading: false,
+  }),
+}));
 vi.mock("./storage", () => ({ openJournal: async () => mocks }));
 afterEach(cleanup);
 beforeEach(() => {
