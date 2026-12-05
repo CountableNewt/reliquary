@@ -81,7 +81,14 @@ export default function Login() {
               setBusy(true);
               setError("");
               try {
-                await authClient().signInRedirect(handle.trim());
+                const renewing =
+                  new URLSearchParams(window.location.search).get("reauth") ===
+                  "1";
+                if (renewing)
+                  await authClient().signInRedirect(handle.trim(), {
+                    prompt: "consent",
+                  });
+                else await authClient().signInRedirect(handle.trim());
               } catch {
                 setError(
                   "Sign-in could not start. Check your handle and try again.",

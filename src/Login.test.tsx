@@ -50,6 +50,15 @@ describe("separate login page", () => {
     );
     expect(mocks.restore).not.toHaveBeenCalled();
     expect(mocks.navigate).not.toHaveBeenCalled();
+    fireEvent.change(screen.getByLabelText("Your ATProto Handle"), {
+      target: { value: "sam.example" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Open My Journal" }));
+    await waitFor(() =>
+      expect(mocks.redirect).toHaveBeenCalledWith("sam.example", {
+        prompt: "consent",
+      }),
+    );
   });
   it("offers sign-in without any journal shell and submits the normalized handle", async () => {
     render(<Login />);
