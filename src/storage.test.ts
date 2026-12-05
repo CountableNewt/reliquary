@@ -41,6 +41,157 @@ function stored(key: string, title: string, createdAt: string) {
 }
 
 describe("private journal storage", () => {
+  it("autosaves repeated edits to one owner-bound record while preserving its creation timestamp", async () => {
+    const writes: Record<string, unknown>[] = [];
+    const { session } = account((url, init) => {
+      if (url.pathname.endsWith("getSpace")) return json(personal);
+      expect(url.pathname).toBe("/xrpc/com.atproto.space.putRecord");
+      const payload = JSON.parse(init!.body as string);
+      writes.push(payload);
+      return json({
+        uri: `${space}/${did}/${ENTRY_COLLECTION}/${payload.rkey}`,
+        cid: "bafytest",
+      });
+    });
+    const store = await openJournal(session);
+    const draft = {
+      id: "e1b76a2d-2a11-4a14-b9de-89a2bc878b1a",
+      title: "First",
+      body: "Thought",
+      createdAt: "2026-12-05T12:00:00.000Z",
+    };
+    const first = await store.saveEntry(draft);
+    const second = await store.saveEntry({
+      ...first,
+      body: "A revised thought",
+    });
+    expect(first.id).toBe(`${space}/${did}/${ENTRY_COLLECTION}/${draft.id}`);
+    expect(second.id).toBe(first.id);
+    expect(writes.map((write) => write.rkey)).toEqual([draft.id, draft.id]);
+    expect(writes[1]).toMatchObject({
+      space,
+      repo: did,
+      collection: ENTRY_COLLECTION,
+      record: {
+        title: "First",
+        body: "A revised thought",
+        createdAt: draft.createdAt,
+      },
+    });
+    expect(writes.every((write) => !("swapRecord" in write))).toBe(true);
+  });
+
+  it.each([
+    { title: "A title", body: "", storedTitle: "A title", storedBody: "\n" },
+    {
+      title: "",
+      body: "Only a thought",
+      storedTitle: "Untitled Entry",
+      storedBody: "Only a thought",
+    },
+  ])(
+    "autosaves incomplete drafts within the published schema: $storedTitle",
+    async ({ title, body, storedTitle, storedBody }) => {
+      let saved: Record<string, unknown> = {};
+      const { session } = account((url, init) => {
+        if (url.pathname.endsWith("getSpace")) return json(personal);
+        saved = JSON.parse(init!.body as string);
+        return json({
+          uri: `${space}/${did}/${ENTRY_COLLECTION}/${saved.rkey}`,
+          cid: "bafytest",
+        });
+      });
+      const result = await (
+        await openJournal(session)
+      ).saveEntry({
+        id: "e1b76a2d-2a11-4a14-b9de-89a2bc878b1a",
+        title,
+        body,
+        createdAt: "2026-12-05T12:00:00Z",
+      });
+      expect(saved.record).toMatchObject({
+        $type: ENTRY_COLLECTION,
+        title: storedTitle,
+        body: storedBody,
+      });
+      expect(result.body).toBe(body);
+    },
+  );
+
+  it("rejects foreign destinations and entirely blank drafts before any write", async () => {
+    const { session, fetchHandler } = account(() => json(personal));
+    const store = await openJournal(session);
+    const draft = {
+      title: "Thought",
+      body: "",
+      createdAt: "2026-12-05T12:00:00Z",
+    };
+    for (const id of [
+      "at://public/other/key",
+      `${space}/did:plc:someoneelse/${ENTRY_COLLECTION}/key`,
+      `${space}/${did}/${PREFERENCES_COLLECTION}/key`,
+      `${space}/${did}/${ENTRY_COLLECTION}/nested/key`,
+      "not-a-uuid",
+    ]) {
+      await expect(store.saveEntry({ ...draft, id })).rejects.toThrow("belong");
+    }
+    await expect(
+      store.saveEntry({
+        ...draft,
+        id: "e1b76a2d-2a11-4a14-b9de-89a2bc878b1a",
+        title: " ",
+      }),
+    ).rejects.toThrow("title or body");
+    expect(fetchHandler).toHaveBeenCalledTimes(1);
+  });
+
+  it("fails closed if policy verification fails before an autosave", async () => {
+    let valid = true;
+    const { session, fetchHandler } = account(() =>
+      valid ? json(personal) : json({ error: "MethodNotFound" }, 404),
+    );
+    const store = await openJournal(session);
+    valid = false;
+    await expect(
+      store.saveEntry({
+        id: "e1b76a2d-2a11-4a14-b9de-89a2bc878b1a",
+        title: "Private",
+        body: "",
+        createdAt: "2026-12-05T12:00:00Z",
+      }),
+    ).rejects.toThrow("private journal");
+    expect(
+      fetchHandler.mock.calls.every(([path]) =>
+        path.includes("com.atproto.space.getSpace"),
+      ),
+    ).toBe(true);
+  });
+
+  it("rejects an autosave receipt for an unexpected destination", async () => {
+    const { session } = account((url) =>
+      url.pathname.endsWith("getSpace")
+        ? json(personal)
+        : json({ uri: "at://public/wrong", cid: "bafytest" }),
+    );
+    const store = await openJournal(session);
+    await expect(
+      store.saveEntry({
+        id: "e1b76a2d-2a11-4a14-b9de-89a2bc878b1a",
+        title: "Private",
+        body: "",
+        createdAt: "2026-12-05T12:00:00Z",
+      }),
+    ).rejects.toThrow("verified");
+  });
+
+  it("reads the schema-compatible blank-body sentinel as an empty draft body", async () => {
+    const entry = stored("existing", "A title", "2026-12-05T12:00:00Z");
+    entry.value.body = "\n";
+    const { session } = account((url) =>
+      json(url.pathname.endsWith("getSpace") ? personal : { records: [entry] }),
+    );
+    expect((await (await openJournal(session)).listEntries())[0].body).toBe("");
+  });
   it("creates a missing personal Space and verifies its actual policy", async () => {
     let exists = false;
     const { session, fetchHandler } = account((url, init) => {

@@ -297,7 +297,9 @@ form input {
   display: flex;
   justify-content: space-between;
   border-block: 1px solid var(--line);
-  padding: 13px 0;
+  padding: 4px 0;
+  align-items: center;
+  gap: 12px;
   font-size: var(--type-body);
   color: var(--muted);
 }
@@ -889,4 +891,21 @@ body * {
   .empty {
     margin: 24px 0;
   }
+}
+
+/* Keep prose and its controls at a comfortable reading measure. */
+.composer-fields,
+.paper-top {
+  width: 100%;
+  max-width: 70ch;
+  align-self: center;
+}
+.composer-fields .title {
+  height: auto;
+  min-height: 2.5rem;
+  font: var(--type-heading)/1.25 var(--font-site);
+}
+.toolbar button {
+  margin: 0;
+  min-height: 2.25rem;
 }

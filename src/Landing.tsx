@@ -52,7 +52,10 @@ export default function Landing() {
       </main>
       <footer className="public-footer">
         <span className="public-wordmark">Reliquary</span>
-        <p>Private to you and your authorized apps. Your PDS hosts the data.</p>
+        <p>
+          Private to you and your authorized apps. Your Account Provider hosts
+          the data.
+        </p>
       </footer>
     </div>
   );

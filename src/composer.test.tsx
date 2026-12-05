@@ -5,13 +5,21 @@ import App from "./App";
 
 const mocks = vi.hoisted(() => ({
   listEntries: vi.fn(),
-  createEntry: vi.fn(),
+  saveEntry: vi.fn(),
   getPreferences: vi.fn(),
   savePreferences: vi.fn(),
 }));
 vi.mock("./auth", () => ({
   authClient: () => ({
-    initRestore: async () => ({ session: { did: "did:plc:test" } }),
+    initRestore: async () => ({
+      session: {
+        did: "did:plc:test",
+        getTokenInfo: async () => ({
+          scope:
+            "atproto space:at.reliquary.journal?authority=self&action=update",
+        }),
+      },
+    }),
   }),
 }));
 vi.mock("./storage", () => ({ openJournal: async () => mocks }));
@@ -24,7 +32,7 @@ beforeEach(() => {
 
 it("uses the real shared Markdown composer with shadcn controls to save an entry", async () => {
   render(<App />);
-  fireEvent.change(await screen.findByLabelText("Entry title"), {
+  fireEvent.change(await screen.findByLabelText("Entry Title"), {
     target: { value: "A quiet moment" },
   });
   fireEvent.click(screen.getByRole("button", { name: "Add Block" }));
@@ -33,13 +41,16 @@ it("uses the real shared Markdown composer with shadcn controls to save an entry
   });
   fireEvent.click(screen.getByRole("button", { name: "Preview" }));
   expect(screen.getByText("small").tagName).toBe("STRONG");
-  mocks.createEntry.mockImplementation(async (input) => ({
+  mocks.saveEntry.mockImplementation(async (input) => ({
     id: "one",
     ...input,
   }));
-  fireEvent.click(screen.getByRole("button", { name: "Save entry" }));
-  await screen.findByRole("heading", { name: "A quiet moment" });
-  expect(mocks.createEntry).toHaveBeenCalledWith(
+  await screen.findByText(
+    "Saved to your private Space.",
+    {},
+    { timeout: 2500 },
+  );
+  expect(mocks.saveEntry).toHaveBeenCalledWith(
     expect.objectContaining({ body: "A **small** joy." }),
   );
   expect(document.querySelector('[data-slot="button"]')).not.toBeNull();
@@ -56,6 +67,7 @@ it("never renders a remote image from a stored journal entry", async () => {
   ]);
   render(<App />);
   fireEvent.click(await screen.findByRole("button", { name: /No tracking/ }));
-  await screen.findByRole("heading", { name: "No tracking" });
+  await screen.findByDisplayValue("No tracking");
+  fireEvent.click(screen.getByRole("button", { name: "Preview" }));
   expect(document.querySelectorAll("img").length).toBe(0);
 });

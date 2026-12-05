@@ -218,7 +218,9 @@ export async function openJournal(session: OAuthSession) {
         return {
           id,
           title: value.title,
-          body: value.body,
+          // The published schema requires a nonempty string. A lone newline
+          // represents an otherwise empty autosaved body without schema changes.
+          body: value.body === "\n" ? "" : value.body,
           createdAt: value.createdAt,
         };
       });
@@ -227,6 +229,61 @@ export async function openJournal(session: OAuthSession) {
           Date.parse(b.createdAt) - Date.parse(a.createdAt) ||
           a.id.localeCompare(b.id),
       );
+    },
+    async saveEntry(input: Entry): Promise<Entry> {
+      if (typeof input.id !== "string")
+        throw new Error("Entry does not belong to this private journal.");
+      const prefix = uri(ENTRY_COLLECTION, "");
+      const isDraftKey =
+        /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(
+          input.id,
+        );
+      const rkey = input.id.startsWith(prefix)
+        ? input.id.slice(prefix.length)
+        : isDraftKey
+          ? input.id
+          : undefined;
+      if (!rkey || !recordKey(rkey))
+        throw new Error("Entry does not belong to this private journal.");
+      if (
+        typeof input.title !== "string" ||
+        typeof input.body !== "string" ||
+        input.title.length > 300 ||
+        input.body.length > 100_000 ||
+        (!input.title.trim() && !input.body.trim()) ||
+        !timestamp(input.createdAt)
+      )
+        throw new Error("Add a title or body before saving your entry.");
+      const title = input.title.trim() || "Untitled Entry";
+      const body = input.body || "\n";
+      await verifyPolicy();
+      // Spaces offers unconditional replacement, not compare-and-swap. The UI
+      // serializes this tab's writes; simultaneous tabs remain last-write-wins.
+      const result = await request("putRecord", undefined, {
+        space,
+        repo: owner,
+        collection: ENTRY_COLLECTION,
+        rkey,
+        record: {
+          $type: ENTRY_COLLECTION,
+          title,
+          body,
+          createdAt: input.createdAt,
+        },
+      });
+      if (
+        result.uri !== uri(ENTRY_COLLECTION, rkey) ||
+        typeof result.cid !== "string" ||
+        !result.cid
+      ) {
+        throw new Error("Private journal write could not be verified");
+      }
+      return {
+        id: result.uri,
+        title,
+        body: body === "\n" ? "" : body,
+        createdAt: input.createdAt,
+      };
     },
     async createEntry(input: Omit<Entry, "id">): Promise<Entry> {
       if (

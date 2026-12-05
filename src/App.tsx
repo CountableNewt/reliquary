@@ -8,12 +8,7 @@ import {
 } from "@stygian/markdown-editor";
 import { Button } from "./components/ui/button";
 import { Input } from "./components/ui/input";
-import { Field, FieldLabel } from "./components/ui/field";
 import { Alert, AlertDescription } from "./components/ui/alert";
-import {
-  NativeSelect,
-  NativeSelectOption,
-} from "./components/ui/native-select";
 import {
   Empty,
   EmptyHeader,
@@ -24,6 +19,8 @@ import { authClient } from "./auth";
 import { navigate } from "./navigation";
 import { openJournal, type Entry } from "./storage";
 import { useTheme } from "./theme";
+import { useAutosave } from "./useAutosave";
+import JournalSettings from "./JournalSettings";
 
 type Journal = Awaited<ReturnType<typeof openJournal>>;
 const date = (value: string) =>
@@ -36,10 +33,14 @@ export default function App() {
   const [entries, setEntries] = useState<Entry[]>([]);
   const [busy, setBusy] = useState(true);
   const [error, setError] = useState("");
-  const [selected, setSelected] = useState<Entry>();
-  const [title, setTitle] = useState("");
-  const [body, setBody] = useState("");
-  const [createdAt, setCreatedAt] = useState(new Date().toISOString());
+  const autosave = useAutosave(journal?.saveEntry, (saved) => {
+    setEntries((rows) =>
+      [saved, ...rows.filter((entry) => entry.id !== saved.id)].sort(
+        (a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt),
+      ),
+    );
+  });
+  const { title, body, createdAt } = autosave.draft;
   const [preview, setPreview] = useState(false);
   const [settings, setSettings] = useState(false);
   const { theme, setTheme } = useTheme();
@@ -50,6 +51,24 @@ export default function App() {
         const result = await authClient().initRestore();
         if (!result) {
           if (active) navigate("/login/");
+          return;
+        }
+        const { scope: granted } = await result.session.getTokenInfo();
+        if (
+          !granted.split(" ").some((permission) => {
+            const [resource, query] = permission.split("?");
+            const params = new URLSearchParams(query);
+            return (
+              resource === "space:at.reliquary.journal" &&
+              params.get("authority") === "self" &&
+              params.getAll("action").includes("update")
+            );
+          })
+        ) {
+          if (active)
+            setError(
+              "Sign in again to allow automatic saving of updates in your private journal.",
+            );
           return;
         }
         const store = await openJournal(result.session);
@@ -75,56 +94,35 @@ export default function App() {
       active = false;
     };
   }, []);
-  useEffect(() => {
-    const listener = (event: BeforeUnloadEvent) => {
-      if (title || body) {
-        event.preventDefault();
-      }
-    };
-    window.addEventListener("beforeunload", listener);
-    return () => window.removeEventListener("beforeunload", listener);
-  }, [title, body]);
-  function newEntry() {
-    if ((title || body) && !window.confirm("Discard this unsaved entry?"))
-      return;
-    setSelected(undefined);
-    setTitle("");
-    setBody("");
-    setPreview(false);
-    setCreatedAt(new Date().toISOString());
-    setSettings(false);
-  }
-  function select(entry: Entry) {
+  async function switchEntry(entry?: Entry) {
     if (busy) return;
-    if ((title || body) && !window.confirm("Discard this unsaved entry?"))
+    if (
+      entry &&
+      (entry.id === autosave.draft.id ||
+        entry.id.endsWith(`/${autosave.draft.id}`))
+    ) {
+      setSettings(false);
       return;
-    setTitle("");
-    setBody("");
-    setSelected(entry);
-    setSettings(false);
-  }
-  async function save() {
-    if (!journal || !title.trim() || !body.trim() || busy) return;
+    }
     setBusy(true);
-    setError("");
     try {
-      const saved = await journal.createEntry({
-        title: title.trim(),
-        body,
-        createdAt,
-      });
-      setEntries((rows) =>
-        [saved, ...rows].sort(
-          (a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt),
-        ),
-      );
-      setSelected(saved);
-      setTitle("");
-      setBody("");
+      if (!(await autosave.flush())) return;
+      autosave.open(entry);
+      setPreview(false);
+      setSettings(false);
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function signOut() {
+    setBusy(true);
+    try {
+      if (!(await autosave.flush())) return;
+      const current = await authClient().initRestore();
+      if (current) await authClient().revoke(current.session.did);
+      navigate("/login/");
     } catch {
-      setError(
-        "We couldn’t save your entry. Your writing is still here. Please try again.",
-      );
+      setError("Sign-out could not be completed. Please try again.");
     } finally {
       setBusy(false);
     }
@@ -148,8 +146,15 @@ export default function App() {
     <div className="app">
       <aside className="journal-sidebar">
         <div className="rail">
-          <a className="wordmark" href="/">
-            Reliquary<span>keep a little of today.</span>
+          <a
+            className="wordmark"
+            href="/"
+            onClick={async (event) => {
+              event.preventDefault();
+              if (await autosave.flush()) navigate("/");
+            }}
+          >
+            Reliquary<span>Keep a little of today.</span>
           </a>
           <nav className="journal-nav" aria-label="Journal">
             <Button
@@ -157,7 +162,7 @@ export default function App() {
               className="nav active"
               onClick={() => setSettings(false)}
             >
-              ▤ <span>All entries</span>
+              ▤ <span>All Entries</span>
               <small>{entries.length}</small>
             </Button>
             <Button
@@ -172,9 +177,9 @@ export default function App() {
         </div>
         <section className="entry-list">
           <header>
-            <h1>Your journal</h1>
-            <Button size="lg" onClick={newEntry} disabled={busy}>
-              + New entry
+            <h1>Your Journal</h1>
+            <Button size="lg" onClick={() => switchEntry()} disabled={busy}>
+              + New Entry
             </Button>
           </header>
           <p className="list-caption">A little room to remember.</p>
@@ -185,9 +190,12 @@ export default function App() {
                   <Button
                     variant="ghost"
                     className={
-                      selected?.id === entry.id ? "entry chosen" : "entry"
+                      autosave.draft.id === entry.id ||
+                      entry.id.endsWith(`/${autosave.draft.id}`)
+                        ? "entry chosen"
+                        : "entry"
                     }
-                    onClick={() => select(entry)}
+                    onClick={() => switchEntry(entry)}
                   >
                     <strong>{entry.title}</strong>
                     <time dateTime={entry.createdAt}>
@@ -213,132 +221,96 @@ export default function App() {
         <div className="privacy">
           <small>
             Only you and your authorized apps can access your personal space.
-            Your PDS hosts the data.
+            Your Account Provider hosts the data.
           </small>
         </div>
       </aside>
       <main className="paper">
-        {error && (
+        {(error || autosave.error) && (
           <Alert variant="destructive" className="error">
-            <AlertDescription>{error}</AlertDescription>
+            <AlertDescription>{error || autosave.error}</AlertDescription>
+            {autosave.error && (
+              <Button
+                variant="outline"
+                disabled={busy || autosave.status === "saving"}
+                onClick={() => autosave.flush()}
+              >
+                Retry Save
+              </Button>
+            )}
           </Alert>
         )}
         {settings ? (
-          <>
-            <h2>Make yourself at home</h2>
-            <p>Your preferences stay in your private space, too.</p>
-            <Field className="theme">
-              <FieldLabel htmlFor="appearance">Appearance</FieldLabel>
-              <NativeSelect
-                id="appearance"
-                value={theme}
-                disabled={!journal || busy}
-                onChange={async (e) => {
-                  const next = e.target.value as "light" | "dark";
-                  setBusy(true);
-                  try {
-                    await journal!.savePreferences({ theme: next });
-                    setTheme(next);
-                  } catch {
-                    setError("Your preference could not be saved.");
-                  } finally {
-                    setBusy(false);
-                  }
-                }}
-              >
-                <NativeSelectOption value="light">
-                  Warm paper
-                </NativeSelectOption>
-                <NativeSelectOption value="dark">Evening</NativeSelectOption>
-              </NativeSelect>
-            </Field>
-            <Button
-              variant="outline"
-              disabled={busy}
-              onClick={async () => {
-                if (
-                  (title || body) &&
-                  !window.confirm("Sign out and discard unsaved writing?")
-                )
-                  return;
-                setBusy(true);
-                try {
-                  const current = await authClient().initRestore();
-                  if (current) await authClient().revoke(current.session.did);
-                  navigate("/login/");
-                } catch {
-                  setError(
-                    "Sign-out could not be completed. Please try again.",
-                  );
-                  setBusy(false);
-                }
-              }}
-            >
-              Sign out
-            </Button>
-          </>
+          <JournalSettings
+            theme={theme}
+            busy={busy}
+            onSignOut={signOut}
+            onThemeChange={async (next) => {
+              setBusy(true);
+              setError("");
+              try {
+                await journal.savePreferences({ theme: next });
+                setTheme(next);
+              } catch {
+                setError("Your preference could not be saved.");
+              } finally {
+                setBusy(false);
+              }
+            }}
+          />
         ) : (
           <>
             <div className="paper-top">
-              <time dateTime={selected?.createdAt ?? createdAt}>
-                {date(selected?.createdAt ?? createdAt)}
-              </time>
-              <span>{selected ? "Saved entry" : "A fresh page"}</span>
+              <time dateTime={createdAt}>{date(createdAt)}</time>
+              <span>
+                {autosave.status === "idle"
+                  ? "A fresh page"
+                  : "Your private journal"}
+              </span>
             </div>
-            {selected ? (
-              <>
-                <h2 className="entry-title">{selected.title}</h2>
-                <BlockDocumentRenderer
-                  resolveImageURL={() => ""}
-                  document={importMarkdownDocument(selected.body)}
-                />
-              </>
-            ) : (
-              <fieldset
-                className="composer-fields"
-                disabled={busy}
-                inert={busy}
-              >
-                <Input
-                  className="title"
-                  aria-label="Entry title"
-                  placeholder="Give today a title…"
-                  value={title}
-                  maxLength={300}
-                  onChange={(e) => setTitle(e.target.value)}
-                />
-                <div className="toolbar">
-                  <span>Markdown</span>
-                  <Button variant="ghost" onClick={() => setPreview(!preview)}>
-                    {preview ? "Keep writing" : "Preview"}
-                  </Button>
-                </div>
-                <div className="editor">
-                  {preview ? (
-                    <BlockDocumentRenderer
-                      resolveImageURL={() => ""}
-                      document={importMarkdownDocument(body)}
-                    />
-                  ) : (
-                    <MarkdownBlockEditor
-                      value={body}
-                      onChange={setBody}
-                      resolveImageURL={() => ""}
-                    />
-                  )}
-                </div>
-                <footer>
-                  <small>Your words stay in this tab until saved.</small>
-                  <Button
-                    size="lg"
-                    disabled={busy || !title.trim() || !body.trim()}
-                    onClick={save}
-                  >
-                    {busy ? "Saving…" : "Save entry"}
-                  </Button>
-                </footer>
-              </fieldset>
-            )}
+            <fieldset className="composer-fields" disabled={busy} inert={busy}>
+              <Input
+                className="title"
+                aria-label="Entry Title"
+                placeholder="Give Today a Title…"
+                value={title}
+                maxLength={300}
+                onChange={(e) => autosave.change({ title: e.target.value })}
+              />
+              <div className="toolbar">
+                <span>Markdown</span>
+                <Button variant="ghost" onClick={() => setPreview(!preview)}>
+                  {preview ? "Keep Writing" : "Preview"}
+                </Button>
+              </div>
+              <div className="editor">
+                {preview ? (
+                  <BlockDocumentRenderer
+                    resolveImageURL={() => ""}
+                    document={importMarkdownDocument(body)}
+                  />
+                ) : (
+                  <MarkdownBlockEditor
+                    value={body}
+                    onChange={(body) => autosave.change({ body })}
+                    resolveImageURL={() => ""}
+                  />
+                )}
+              </div>
+              <footer>
+                <small role="status" aria-live="polite">
+                  {
+                    {
+                      idle: "Your writing saves automatically to your private Space.",
+                      pending: "Changes waiting to save…",
+                      saving: "Saving…",
+                      saved: "Saved to your private Space.",
+                      error: "Changes haven’t been saved.",
+                    }[autosave.status]
+                  }
+                </small>
+              </footer>
+            </fieldset>
           </>
         )}
       </main>

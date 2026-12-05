@@ -11,7 +11,7 @@ import App from "./App";
 const mocks = vi.hoisted(() => ({
   init: vi.fn(),
   listEntries: vi.fn(),
-  createEntry: vi.fn(),
+  saveEntry: vi.fn(),
   getPreferences: vi.fn(),
   savePreferences: vi.fn(),
   navigate: vi.fn(),
@@ -46,7 +46,19 @@ beforeEach(() => {
   vi.resetAllMocks();
   delete document.documentElement.dataset.theme;
   document.documentElement.classList.remove("dark");
-  mocks.init.mockResolvedValue({ session: { did: "did:plc:test" } });
+  mocks.init.mockResolvedValue({
+    session: {
+      did: "did:plc:test",
+      getTokenInfo: async () => ({
+        scope:
+          "atproto space:at.reliquary.journal?authority=self&action=update",
+      }),
+    },
+  });
+  mocks.saveEntry.mockImplementation(async (entry) => ({
+    ...entry,
+    id: `at:space/owner/at.reliquary.journal/self/owner/at.reliquary.entry/${entry.id}`,
+  }));
   mocks.listEntries.mockResolvedValue([]);
   mocks.getPreferences.mockResolvedValue({ theme: "light" });
 });
@@ -62,7 +74,7 @@ describe("journal workflow", () => {
     );
     mocks.getPreferences.mockResolvedValue({ theme: "light" });
     render(<App />);
-    await screen.findByLabelText("Entry title");
+    await screen.findByLabelText("Entry Title");
     expect(document.documentElement.dataset.theme).toBe("light");
     vi.unstubAllGlobals();
   });
@@ -77,28 +89,28 @@ describe("journal workflow", () => {
     );
     mocks.getPreferences.mockResolvedValue(undefined);
     render(<App />);
-    await screen.findByLabelText("Entry title");
+    await screen.findByLabelText("Entry Title");
     expect(document.documentElement.dataset.theme).toBe("dark");
     vi.unstubAllGlobals();
   });
   it("revokes the session and returns to the separate login page on sign out", async () => {
     render(<App />);
-    await screen.findByLabelText("Entry title");
+    await screen.findByLabelText("Entry Title");
     fireEvent.click(screen.getByRole("button", { name: "Settings" }));
-    fireEvent.click(screen.getByRole("button", { name: "Sign out" }));
+    fireEvent.click(screen.getByRole("button", { name: "Sign Out" }));
     await waitFor(() => expect(mocks.navigate).toHaveBeenCalledWith("/login/"));
     expect(mocks.revoke).toHaveBeenCalledWith("did:plc:test");
   });
   it("keeps the journal open with a recoverable error when sign out fails", async () => {
     mocks.revoke.mockRejectedValue(new Error("offline"));
     render(<App />);
-    await screen.findByLabelText("Entry title");
+    await screen.findByLabelText("Entry Title");
     fireEvent.click(screen.getByRole("button", { name: "Settings" }));
-    fireEvent.click(screen.getByRole("button", { name: "Sign out" }));
+    fireEvent.click(screen.getByRole("button", { name: "Sign Out" }));
     await screen.findByRole("alert");
     expect(mocks.navigate).not.toHaveBeenCalled();
     expect(
-      (screen.getByRole("button", { name: "Sign out" }) as HTMLButtonElement)
+      (screen.getByRole("button", { name: "Sign Out" }) as HTMLButtonElement)
         .disabled,
     ).toBe(false);
   });
@@ -106,96 +118,113 @@ describe("journal workflow", () => {
     mocks.init.mockResolvedValue(undefined);
     render(<App />);
     await waitFor(() => expect(mocks.navigate).toHaveBeenCalledWith("/login/"));
-    expect(screen.queryByRole("heading", { name: "Your journal" })).toBeNull();
+    expect(screen.queryByRole("heading", { name: "Your Journal" })).toBeNull();
     expect(screen.queryByLabelText("Your ATProto handle")).toBeNull();
-    expect(screen.queryByLabelText("Entry title")).toBeNull();
+    expect(screen.queryByLabelText("Entry Title")).toBeNull();
   });
-  it("locks the draft while its saved snapshot is in flight", async () => {
+  it("autosaves while leaving the composer editable, then flushes before a new entry", async () => {
     render(<App />);
-    const title = await screen.findByLabelText("Entry title");
-    fireEvent.change(title, { target: { value: "Stay still" } });
-    fireEvent.change(screen.getByLabelText("Journal body"), {
-      target: { value: "A snapshot" },
-    });
-    let finish!: (value: unknown) => void;
-    mocks.createEntry.mockImplementation(
-      () =>
-        new Promise((resolve) => {
-          finish = resolve;
-        }),
-    );
-    fireEvent.click(screen.getByRole("button", { name: "Save entry" }));
-    expect(title.closest("fieldset")?.disabled).toBe(true);
-    expect(
-      (screen.getByRole("button", { name: /New entry/ }) as HTMLButtonElement)
-        .disabled,
-    ).toBe(true);
-    finish({
-      id: "entry-1",
-      title: "Stay still",
-      body: "A snapshot",
-      createdAt: new Date().toISOString(),
-    });
-    await screen.findByRole("heading", { name: "Stay still" });
-  });
-  it("keeps save disabled until a title and body exist, then saves and displays the timestamp", async () => {
-    render(<App />);
-    const title = await screen.findByLabelText("Entry title");
-    const save = screen.getByRole("button", { name: "Save entry" });
-    expect((save as HTMLButtonElement).disabled).toBe(true);
+    const title = await screen.findByLabelText("Entry Title");
     fireEvent.change(title, { target: { value: "Quiet morning" } });
     fireEvent.change(screen.getByLabelText("Journal body"), {
-      target: { value: "A warm cup of tea." },
+      target: { value: "Tea." },
     });
-    mocks.createEntry.mockImplementation(async (input) => {
-      mocks.listEntries.mockResolvedValue([{ id: "entry-1", ...input }]);
-      return { id: "entry-1", ...input };
-    });
-    fireEvent.click(save);
-    await screen.findByRole("heading", { name: "Quiet morning" });
-    expect(mocks.createEntry).toHaveBeenCalledWith(
-      expect.objectContaining({
-        title: "Quiet morning",
-        body: "A warm cup of tea.",
-        createdAt: expect.any(String),
-      }),
+    await screen.findByText(
+      "Saved to your private Space.",
+      {},
+      { timeout: 2500 },
+    );
+    expect((title as HTMLInputElement).value).toBe("Quiet morning");
+    expect(mocks.saveEntry).toHaveBeenCalledWith(
+      expect.objectContaining({ title: "Quiet morning", body: "Tea." }),
+    );
+    fireEvent.change(title, { target: { value: "A little later" } });
+    fireEvent.click(screen.getByRole("button", { name: "+ New Entry" }));
+    await waitFor(() =>
+      expect(
+        (screen.getByLabelText("Entry Title") as HTMLInputElement).value,
+      ).toBe(""),
+    );
+    expect(mocks.saveEntry).toHaveBeenLastCalledWith(
+      expect.objectContaining({ title: "A little later" }),
     );
     expect(document.querySelectorAll("time[datetime]").length).toBe(2);
   });
-  it("preserves unsaved writing after a failed save", async () => {
+  it("preserves writing and blocks switching after failed autosave, with an explicit retry", async () => {
+    mocks.saveEntry.mockRejectedValue(new Error("offline"));
     render(<App />);
-    fireEvent.change(await screen.findByLabelText("Entry title"), {
+    fireEvent.change(await screen.findByLabelText("Entry Title"), {
       target: { value: "Still here" },
     });
     fireEvent.change(screen.getByLabelText("Journal body"), {
       target: { value: "Keep these words" },
     });
-    mocks.createEntry.mockRejectedValue(new Error("offline"));
-    fireEvent.click(screen.getByRole("button", { name: "Save entry" }));
+    fireEvent.click(screen.getByRole("button", { name: "+ New Entry" }));
     await screen.findByRole("alert");
     expect(
-      (screen.getByLabelText("Entry title") as HTMLInputElement).value,
+      (screen.getByLabelText("Entry Title") as HTMLInputElement).value,
     ).toBe("Still here");
     expect(
       (screen.getByLabelText("Journal body") as HTMLTextAreaElement).value,
     ).toBe("Keep these words");
+    mocks.saveEntry.mockImplementation(async (entry) => entry);
+    fireEvent.click(screen.getByRole("button", { name: "Retry Save" }));
+    await screen.findByText("Saved to your private Space.");
+    expect(screen.queryByRole("alert")).toBeNull();
   });
-  it("opens no composer when private storage cannot be verified", async () => {
-    mocks.listEntries.mockRejectedValue(new Error("unsafe policy"));
+  it("keeps newer typing when the current entry is clicked before autosave", async () => {
+    const saved = {
+      id: "existing",
+      title: "Earlier",
+      body: "Old words",
+      createdAt: "2026-12-04T12:00:00Z",
+    };
+    mocks.listEntries.mockResolvedValue([saved]);
+    render(<App />);
+    fireEvent.click(await screen.findByRole("button", { name: /Earlier/ }));
+    await screen.findByDisplayValue("Earlier");
+    fireEvent.change(screen.getByLabelText("Journal body"), {
+      target: { value: "New words" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /Earlier/ }));
+    expect(
+      (screen.getByLabelText("Journal body") as HTMLTextAreaElement).value,
+    ).toBe("New words");
+  });
+  it("requests renewed private update consent before opening an old read/create session", async () => {
+    mocks.init.mockResolvedValue({
+      session: {
+        getTokenInfo: async () => ({
+          scope:
+            "atproto space:at.reliquary.journal?authority=self&action=create",
+        }),
+      },
+    });
     render(<App />);
     await screen.findByRole("alert");
-    expect(screen.queryByLabelText("Entry title")).toBeNull();
-    expect(screen.queryByRole("heading", { name: "Your journal" })).toBeNull();
+    expect(screen.queryByLabelText("Entry Title")).toBeNull();
     expect(
       screen
         .getByRole("link", { name: "Return to sign in" })
         .getAttribute("href"),
     ).toBe("/login/?reauth=1");
-    expect(mocks.createEntry).not.toHaveBeenCalled();
+  });
+  it("opens no composer when private storage cannot be verified", async () => {
+    mocks.listEntries.mockRejectedValue(new Error("unsafe policy"));
+    render(<App />);
+    await screen.findByRole("alert");
+    expect(screen.queryByLabelText("Entry Title")).toBeNull();
+    expect(screen.queryByRole("heading", { name: "Your Journal" })).toBeNull();
+    expect(
+      screen
+        .getByRole("link", { name: "Return to sign in" })
+        .getAttribute("href"),
+    ).toBe("/login/?reauth=1");
+    expect(mocks.saveEntry).not.toHaveBeenCalled();
   });
   it("only applies a theme after its space write succeeds", async () => {
     render(<App />);
-    await screen.findByLabelText("Entry title");
+    await screen.findByLabelText("Entry Title");
     fireEvent.click(screen.getByRole("button", { name: "Settings" }));
     mocks.savePreferences.mockRejectedValue(new Error("offline"));
     fireEvent.change(screen.getByRole("combobox"), {

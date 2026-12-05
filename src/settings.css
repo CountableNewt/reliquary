@@ -1,0 +1,109 @@
+.journal-settings {
+  width: 100%;
+  max-width: 40rem;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2.5rem;
+  color: var(--ink);
+}
+
+.journal-settings .settings-intro {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.settings-intro h2 {
+  margin: 0;
+  font: var(--type-heading)/1.25 var(--font-site);
+}
+
+.settings-intro p,
+.settings-account p {
+  margin: 0;
+  font: var(--type-body)/1.7 var(--font-site);
+  color: var(--muted);
+}
+
+.settings-section {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  min-width: 0;
+}
+
+.settings-section h3 {
+  margin: 0;
+  font: var(--type-body)/1.5 var(--font-site);
+  font-weight: 600;
+}
+
+.journal-settings .settings-appearance {
+  gap: 1.5rem;
+  align-items: center;
+}
+
+.settings-appearance [data-slot="field-content"] {
+  min-width: 0;
+  gap: 0.5rem;
+}
+
+.settings-appearance [data-slot="field-description"] {
+  margin: 0;
+  font: var(--type-caption)/1.7 var(--font-site);
+}
+
+/* NativeSelect puts its width on a separate wrapper; size both explicitly. */
+.settings-appearance [data-slot="native-select-wrapper"] {
+  width: 12rem;
+  max-width: 100%;
+  min-width: 0;
+  flex-shrink: 0;
+}
+
+.settings-appearance [data-slot="native-select"] {
+  width: 100%;
+  height: auto;
+  min-height: 2.75rem;
+  padding: 0.625rem 2.5rem 0.625rem 0.875rem;
+  font: var(--type-body)/1.5 var(--font-site);
+}
+
+.journal-settings .settings-divider {
+  margin: 0;
+}
+
+.settings-account {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.25rem;
+}
+
+.journal-settings .settings-signout {
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  min-height: 2.75rem;
+  align-self: flex-start;
+  padding: 0.625rem 1.125rem;
+  font: var(--type-body)/1.5 var(--font-site);
+}
+
+@media (max-width: 640px) {
+  .journal-settings {
+    gap: 2rem;
+  }
+
+  .journal-settings .settings-appearance {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1rem;
+  }
+
+  .settings-appearance [data-slot="native-select-wrapper"] {
+    width: 100%;
+  }
+}

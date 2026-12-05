@@ -20,7 +20,7 @@ export function oauthMetadata(origin) {
     client_uri: base,
     redirect_uris: [`${base}/`],
     scope:
-      "atproto space:at.reliquary.journal?authority=self&action=read_self&action=create&manage=create",
+      "atproto space:at.reliquary.journal?authority=self&action=read_self&action=create&action=update&manage=create",
     grant_types: ["authorization_code", "refresh_token"],
     response_types: ["code"],
     token_endpoint_auth_method: "none",

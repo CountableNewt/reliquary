@@ -49,7 +49,7 @@ export default function Login() {
     <div className="public-page login-page">
       <header className="public-header">
         <Link className="public-wordmark" href="/">
-          Reliquary<span>keep a little of today.</span>
+          Reliquary<span>Keep a little of today.</span>
         </Link>
         <div className="public-actions">
           <ThemeToggle />
