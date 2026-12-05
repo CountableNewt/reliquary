@@ -3,9 +3,33 @@ import { GeistSerifRegular } from "geist/font/serif/regular";
 import "../src/styles.css";
 import { ThemeProvider } from "../src/theme";
 
+const title = "Reliquary — Your Private Journal";
+const description =
+  "A quiet, private journal powered by ATProto personal Spaces.";
+const image = {
+  url: "/opengraph-image.png",
+  width: 1200,
+  height: 630,
+  alt: "Reliquary — Keep a Little of Today. Your Private Journal.",
+};
+
 export const metadata: Metadata = {
-  title: "Reliquary — Your Private Journal",
-  description: "A quiet, private journal powered by ATProto personal Spaces.",
+  metadataBase: new URL("https://reliquary.at"),
+  openGraph: {
+    type: "website",
+    siteName: "Reliquary",
+    title,
+    description,
+    images: [image],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title,
+    description,
+    images: [image],
+  },
+  title,
+  description,
   referrer: "no-referrer",
   icons: { icon: { url: "/favicon.svg?v=flourish", type: "image/svg+xml" } },
   robots: { index: false, follow: false },
