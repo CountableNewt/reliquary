@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-export const metadata: Metadata = { title: "Sign in — Reliquary" };
+export const metadata: Metadata = { title: "Sign In — Reliquary" };
 export default function LoginLayout({
   children,
 }: {

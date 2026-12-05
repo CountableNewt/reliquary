@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-export const metadata: Metadata = { title: "Your journal — Reliquary" };
+export const metadata: Metadata = { title: "Your Journal — Reliquary" };
 export default function JournalLayout({
   children,
 }: {

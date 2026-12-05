@@ -64,9 +64,9 @@ export default function Login() {
             ❧
           </span>
           <h1>
-            A moment,
+            A Moment,
             <br />
-            just for you.
+            Just for You.
           </h1>
           <p>Open your private journal with your ATProto account.</p>
           {error && (

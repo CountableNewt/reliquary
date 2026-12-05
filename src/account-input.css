@@ -50,3 +50,7 @@
   line-height: 1.5;
   color: var(--muted);
 }
+
+.account-input input {
+  color: var(--ink);
+}

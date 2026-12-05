@@ -26,6 +26,7 @@ export function AccountInput({
   onKeyDown,
   onFocus,
   onBlur,
+  onClick,
   ...props
 }: Props) {
   const listId = useId();
@@ -153,6 +154,10 @@ export function AccountInput({
         aria-activedescendant={
           open && actors[active] ? `${listId}-${active}` : undefined
         }
+        onClick={(event) => {
+          setDismissed(false);
+          onClick?.(event);
+        }}
         onChange={(event) => {
           onValueChange(event.target.value);
           setDismissed(false);

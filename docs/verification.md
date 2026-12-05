@@ -87,3 +87,7 @@ The client incorrectly required the literal `authority=self` plus explicit `acti
 ## Account typeahead — 2026-12-05
 
 Integrated the canonical public `tech.waow.typeahead.searchActors` endpoint through a reusable account-only input. 71 tests, formatting and production build pass. Tests cover query debounce/normalization, no-credential requests, keyboard/pointer selection without premature form submission, Escape/reopening, aborts and late responses, invalid/duplicate results, query caching and rate-limit cooldown. Chrome on the static production build verified keyboard selection, six real service results, Escape dismissal and 390/1222px layouts without horizontal overflow. No OAuth flow was submitted. Journal text fields remain disconnected from public search.
+
+## Flourish favicon and Title Case — 2026-12-05
+
+Replaced the R favicon with a self-contained vector outline of the landing page's ❧ fallback glyph, with light/dark colors and a versioned icon URL to refresh cached favicons. The Geist Serif font does not contain this glyph, so the visible macOS fallback outline was used instead of embedding a font. Browser titles are now Reliquary — Your Private Journal, Sign In — Reliquary, and Your Journal — Reliquary. Login's main heading is A Moment, Just for You; other main headings already used Title Case. User-written titles and prose are unchanged.

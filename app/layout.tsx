@@ -4,10 +4,10 @@ import "../src/styles.css";
 import { ThemeProvider } from "../src/theme";
 
 export const metadata: Metadata = {
-  title: "Reliquary — Your private journal",
+  title: "Reliquary — Your Private Journal",
   description: "A quiet, private journal powered by ATProto personal Spaces.",
   referrer: "no-referrer",
-  icons: { icon: "/favicon.svg" },
+  icons: { icon: { url: "/favicon.svg?v=flourish", type: "image/svg+xml" } },
   robots: { index: false, follow: false },
 };
 
