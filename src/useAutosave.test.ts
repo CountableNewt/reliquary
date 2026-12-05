@@ -124,3 +124,29 @@ it("adopts the saved identity without losing a cleared or edited in-flight draft
   expect(result.current.draft.body).toBe("");
   expect(result.current.status).toBe("saved");
 });
+
+it("saves backdating on an existing entry and skips date-only empty new drafts", async () => {
+  const save = vi.fn(async (entry: Entry) => entry);
+  const { result } = renderHook(() => useAutosave(save, vi.fn()));
+  act(() => result.current.change({ entryDate: "2020-01-01T00:00:00Z" }));
+  await act(async () => {
+    await result.current.flush();
+  });
+  expect(save).not.toHaveBeenCalled();
+  expect(result.current.status).toBe("idle");
+  const existing = {
+    id: "canonical",
+    title: "Past",
+    body: "Words",
+    createdAt: "2026-12-05T12:00:00Z",
+  };
+  act(() => result.current.open(existing));
+  act(() => result.current.change({ entryDate: "2020-01-02T00:00:00Z" }));
+  await act(async () => {
+    await result.current.flush();
+  });
+  expect(save).toHaveBeenCalledWith({
+    ...existing,
+    entryDate: "2020-01-02T00:00:00Z",
+  });
+});

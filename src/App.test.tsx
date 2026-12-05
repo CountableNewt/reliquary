@@ -12,6 +12,7 @@ const mocks = vi.hoisted(() => ({
   init: vi.fn(),
   listEntries: vi.fn(),
   saveEntry: vi.fn(),
+  deleteEntry: vi.fn(),
   getPreferences: vi.fn(),
   savePreferences: vi.fn(),
   navigate: vi.fn(),
@@ -51,7 +52,10 @@ vi.mock("@stygian/markdown-editor", () => ({
   ),
   importMarkdownDocument: (body: string) => body,
 }));
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
 beforeEach(() => {
   vi.resetAllMocks();
   delete document.documentElement.dataset.theme;
@@ -136,24 +140,21 @@ describe("journal workflow", () => {
     expect(screen.queryByLabelText("Your ATProto handle")).toBeNull();
     expect(screen.queryByLabelText("Entry Title")).toBeNull();
   });
-  it("puts the heading above navigation and the profile after the entries", async () => {
+  it("groups all actions in the rail without the old heading and keeps the account at the bottom", async () => {
     render(<App />);
     await screen.findByLabelText("Entry Title");
-    const heading = screen.getByRole("heading", {
-      name: "Your Journal",
-    });
-    const navigation = screen.getByRole("navigation", {
-      name: "Journal",
-    });
+    const navigation = screen.getByRole("navigation", { name: "Journal" });
+    expect(screen.queryByRole("heading", { name: "Your Journal" })).toBeNull();
+    expect(
+      screen.getByRole("button", { name: "+ New Entry" }).parentElement,
+    ).toBe(navigation);
+    expect(
+      screen.getByRole("button", { name: /All Entries/ }).parentElement,
+    ).toBe(navigation);
+    expect(screen.getByRole("button", { name: "Settings" }).parentElement).toBe(
+      navigation,
+    );
     const profile = screen.getByLabelText("Signed-in Account");
-    expect(
-      heading.compareDocumentPosition(navigation) &
-        Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
-    expect(
-      navigation.compareDocumentPosition(profile) &
-        Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
     expect(profile.closest(".sidebar-footer")?.parentElement?.className).toBe(
       "journal-sidebar",
     );
@@ -217,12 +218,12 @@ describe("journal workflow", () => {
     };
     mocks.listEntries.mockResolvedValue([saved]);
     render(<App />);
-    fireEvent.click(await screen.findByRole("button", { name: /Earlier/ }));
+    fireEvent.click(await screen.findByRole("button", { name: /^Earlier/ }));
     await screen.findByDisplayValue("Earlier");
     fireEvent.change(screen.getByLabelText("Journal body"), {
       target: { value: "New words" },
     });
-    fireEvent.click(screen.getByRole("button", { name: /Earlier/ }));
+    fireEvent.click(screen.getByRole("button", { name: /^Earlier/ }));
     expect(
       (screen.getByLabelText("Journal body") as HTMLTextAreaElement).value,
     ).toBe("New words");
@@ -281,6 +282,156 @@ describe("journal workflow", () => {
     await screen.findByRole("alert");
     await waitFor(() =>
       expect(document.documentElement.dataset.theme).toBe("light"),
+    );
+  });
+});
+
+describe("entry management", () => {
+  const row = {
+    id: "at:space/owner/at.reliquary.journal/self/owner/at.reliquary.entry/existing",
+    title: "Earlier",
+    body: "Words",
+    createdAt: "2026-12-05T12:00:00Z",
+  };
+  it("uses standalone straight separators and cancels deletion without a private write", async () => {
+    mocks.listEntries.mockResolvedValue([
+      row,
+      { ...row, id: row.id + "2", title: "Other" },
+    ]);
+    vi.spyOn(window, "confirm").mockReturnValue(false);
+    render(<App />);
+    await screen.findByLabelText("Entry Title");
+    expect(document.querySelectorAll(".entry-separator")).toHaveLength(1);
+    expect(document.querySelector(".entry-separator")?.tagName).toBe("DIV");
+    fireEvent.click(
+      screen.getByRole("button", { name: "Delete Entry: Earlier" }),
+    );
+    expect(mocks.deleteEntry).not.toHaveBeenCalled();
+  });
+  it("waits for pending writes before deleting the active entry and resetting the composer", async () => {
+    mocks.listEntries.mockResolvedValue([row]);
+    vi.spyOn(window, "confirm").mockReturnValue(true);
+    render(<App />);
+    fireEvent.click(await screen.findByRole("button", { name: /^Earlier/ }));
+    await screen.findByDisplayValue("Earlier");
+    let finish!: (entry: unknown) => void;
+    mocks.saveEntry.mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          finish = resolve;
+        }),
+    );
+    fireEvent.change(screen.getByLabelText("Journal body"), {
+      target: { value: "New words" },
+    });
+    fireEvent.click(
+      screen.getByRole("button", { name: "Delete Entry: Earlier" }),
+    );
+    expect(mocks.deleteEntry).not.toHaveBeenCalled();
+    await waitFor(() => expect(mocks.saveEntry).toHaveBeenCalled());
+    finish({ ...row, body: "New words" });
+    await waitFor(() => expect(mocks.deleteEntry).toHaveBeenCalledWith(row.id));
+    await waitFor(() =>
+      expect(
+        (screen.getByLabelText("Entry Title") as HTMLInputElement).value,
+      ).toBe(""),
+    );
+    expect(screen.queryByRole("button", { name: /^Earlier/ })).toBeNull();
+    expect(window.confirm).toHaveBeenCalledWith(
+      expect.stringContaining("Earlier"),
+    );
+  });
+  it("keeps failed deletions visible and offers fresh consent for refused delete access", async () => {
+    mocks.listEntries.mockResolvedValue([row]);
+    vi.spyOn(window, "confirm").mockReturnValue(true);
+    mocks.deleteEntry.mockRejectedValue(
+      Object.assign(new Error("scope"), { code: "InsufficientScope" }),
+    );
+    render(<App />);
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Delete Entry: Earlier" }),
+    );
+    await screen.findByRole("alert");
+    expect(screen.getByRole("button", { name: /^Earlier/ })).toBeTruthy();
+    expect(
+      screen
+        .getByRole("link", { name: "Approve Private Delete Access" })
+        .getAttribute("href"),
+    ).toBe("/login/?reauth=1");
+  });
+  it("backdates an entry while retaining its real creation time", async () => {
+    mocks.listEntries.mockResolvedValue([row]);
+    render(<App />);
+    fireEvent.click(await screen.findByRole("button", { name: /^Earlier/ }));
+    await screen.findByDisplayValue("Earlier");
+    fireEvent.change(screen.getByLabelText("Entry Date"), {
+      target: { value: "2020-01-02T10:30" },
+    });
+    await screen.findByText(
+      "Saved to your private Space.",
+      {},
+      { timeout: 2500 },
+    );
+    await waitFor(
+      () =>
+        expect(mocks.saveEntry).toHaveBeenCalledWith(
+          expect.objectContaining({
+            createdAt: row.createdAt,
+            entryDate: new Date("2020-01-02T10:30").toISOString(),
+          }),
+        ),
+      { timeout: 2500 },
+    );
+    expect(
+      document.querySelector(".created-time")?.getAttribute("datetime"),
+    ).toBe(row.createdAt);
+  });
+  it("keeps writing enabled while a sidebar width preference is saving", async () => {
+    let finish!: () => void;
+    mocks.savePreferences.mockImplementation(
+      () =>
+        new Promise<void>((resolve) => {
+          finish = resolve;
+        }),
+    );
+    render(<App />);
+    const title = await screen.findByLabelText("Entry Title");
+    fireEvent.keyDown(
+      screen.getByRole("separator", { name: "Resize Sidebar" }),
+      { key: "ArrowRight" },
+    );
+    await waitFor(() => expect(mocks.savePreferences).toHaveBeenCalled());
+    expect(title.closest("fieldset")?.disabled).toBe(false);
+    finish();
+    await waitFor(() =>
+      expect(
+        screen
+          .getByRole("separator", { name: "Resize Sidebar" })
+          .getAttribute("aria-disabled"),
+      ).toBeNull(),
+    );
+  });
+  it("restores sidebar width and preserves it when changing themes", async () => {
+    mocks.getPreferences.mockResolvedValue({
+      theme: "light",
+      sidebarWidth: 440,
+    });
+    render(<App />);
+    await screen.findByLabelText("Entry Title");
+    expect(
+      (document.querySelector(".app") as HTMLElement).style.getPropertyValue(
+        "--sidebar-width",
+      ),
+    ).toBe("440px");
+    fireEvent.click(screen.getByRole("button", { name: "Settings" }));
+    fireEvent.change(screen.getByRole("combobox"), {
+      target: { value: "dark" },
+    });
+    await waitFor(() =>
+      expect(mocks.savePreferences).toHaveBeenCalledWith({
+        theme: "dark",
+        sidebarWidth: 440,
+      }),
     );
   });
 });

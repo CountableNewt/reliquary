@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { Trash2 } from "lucide-react";
 import { MarkdownBlockEditor } from "@stygian/markdown-editor";
 import { Button } from "./components/ui/button";
 import { Input } from "./components/ui/input";
@@ -19,6 +20,8 @@ import { useAutosave } from "./useAutosave";
 import JournalSettings from "./JournalSettings";
 import { ProfileCard } from "./ProfileCard";
 import { useAccountProfile } from "./useAccountProfile";
+import { SidebarResize } from "./SidebarResize";
+import { EntryDateField } from "./EntryDateField";
 
 type Journal = Awaited<ReturnType<typeof openJournal>>;
 const date = (value: string) =>
@@ -33,14 +36,21 @@ export default function App() {
   const [entries, setEntries] = useState<Entry[]>([]);
   const [busy, setBusy] = useState(true);
   const [error, setError] = useState("");
+  const [deleteConsentNeeded, setDeleteConsentNeeded] = useState(false);
+  const [sidebarWidth, setSidebarWidth] = useState<number>();
+  const [savingWidth, setSavingWidth] = useState(false);
+  const savedSidebarWidth = useRef<number | undefined>(undefined);
   const autosave = useAutosave(journal?.saveEntry, (saved) => {
     setEntries((rows) =>
       [saved, ...rows.filter((entry) => entry.id !== saved.id)].sort(
-        (a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt),
+        (a, b) =>
+          Date.parse(b.entryDate ?? b.createdAt) -
+            Date.parse(a.entryDate ?? a.createdAt) ||
+          Date.parse(b.createdAt) - Date.parse(a.createdAt),
       ),
     );
   });
-  const { title, body, createdAt } = autosave.draft;
+  const { title, body, createdAt, entryDate } = autosave.draft;
   const [settings, setSettings] = useState(false);
   const { theme, setTheme } = useTheme();
   useEffect(() => {
@@ -63,7 +73,11 @@ export default function App() {
           setAccountDid(result.session.did);
           setJournal(store);
           setEntries(rows);
-          if (prefs) setTheme(prefs.theme);
+          if (prefs) {
+            setTheme(prefs.theme);
+            setSidebarWidth(prefs.sidebarWidth);
+            savedSidebarWidth.current = prefs.sidebarWidth;
+          }
         }
       } catch {
         if (active)
@@ -110,6 +124,63 @@ export default function App() {
       setBusy(false);
     }
   }
+  async function deleteEntry(entry: Entry) {
+    if (
+      busy ||
+      !window.confirm(
+        `Delete “${entry.title}”? This permanently removes the entry from your private journal.`,
+      )
+    )
+      return;
+    setBusy(true);
+    setError("");
+    setDeleteConsentNeeded(false);
+    try {
+      if (!(await autosave.flush())) return;
+      await journal!.deleteEntry(entry.id);
+      setEntries((rows) => rows.filter((row) => row.id !== entry.id));
+      if (
+        autosave.draft.id === entry.id ||
+        entry.id.endsWith(`/${autosave.draft.id}`)
+      ) {
+        autosave.open();
+        setSettings(false);
+      }
+    } catch (failure) {
+      setError("Your entry couldn’t be deleted. It is still in your journal.");
+      if (
+        failure &&
+        typeof failure === "object" &&
+        "code" in failure &&
+        [
+          "InsufficientScope",
+          "Forbidden",
+          "AuthRequired",
+          "AuthenticationRequired",
+          "AuthMissing",
+          "InvalidToken",
+          "ScopeRequired",
+        ].includes(String(failure.code))
+      )
+        setDeleteConsentNeeded(true);
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function commitSidebarWidth(width: number) {
+    if (!journal || busy || savingWidth) return;
+    setSavingWidth(true);
+    setError("");
+    try {
+      await journal.savePreferences({ theme, sidebarWidth: width });
+      savedSidebarWidth.current = width;
+    } catch {
+      setSidebarWidth(savedSidebarWidth.current);
+      setError("Your sidebar width could not be saved.");
+    } finally {
+      setSavingWidth(false);
+    }
+  }
   if (!journal)
     return (
       <main className="auth-gate">
@@ -126,7 +197,14 @@ export default function App() {
       </main>
     );
   return (
-    <div className="app">
+    <div
+      className="app"
+      style={
+        sidebarWidth
+          ? ({ "--sidebar-width": `${sidebarWidth}px` } as CSSProperties)
+          : undefined
+      }
+    >
       <aside className="journal-sidebar">
         <div className="rail">
           <a
@@ -139,20 +217,20 @@ export default function App() {
           >
             Reliquary<span>Keep a little of today.</span>
           </a>
-          <header className="journal-heading">
-            <h1>Your Journal</h1>
-            <Button size="lg" onClick={() => switchEntry()} disabled={busy}>
+          <nav className="journal-nav" aria-label="Journal">
+            <Button
+              className="new-entry"
+              onClick={() => switchEntry()}
+              disabled={busy}
+            >
               + New Entry
             </Button>
-          </header>
-          <nav className="journal-nav" aria-label="Journal">
             <Button
               variant="ghost"
               className={settings ? "nav" : "nav active"}
               onClick={() => setSettings(false)}
             >
-              ▤ <span>All Entries</span>
-              <small>{entries.length}</small>
+              <span>All Entries</span>
             </Button>
             <Button
               variant="ghost"
@@ -165,27 +243,51 @@ export default function App() {
           </nav>
         </div>
         <section className="entry-list">
-          <p className="list-caption">A little room to remember.</p>
+          <p className="list-caption">
+            {entries.length} {entries.length === 1 ? "Entry" : "Entries"}
+          </p>
           {entries.length ? (
             <ol>
-              {entries.map((entry) => (
+              {entries.map((entry, index) => (
                 <li key={entry.id}>
-                  <Button
-                    variant="ghost"
-                    className={
-                      autosave.draft.id === entry.id ||
-                      entry.id.endsWith(`/${autosave.draft.id}`)
-                        ? "entry chosen"
-                        : "entry"
-                    }
-                    onClick={() => switchEntry(entry)}
-                  >
-                    <strong>{entry.title}</strong>
-                    <time dateTime={entry.createdAt}>
-                      {date(entry.createdAt)}
-                    </time>
-                    <p>{entry.body.replace(/[#*_>`\[\]]/g, "").slice(0, 95)}</p>
-                  </Button>
+                  <div className="entry-row">
+                    <Button
+                      variant="ghost"
+                      className={
+                        autosave.draft.id === entry.id ||
+                        entry.id.endsWith(`/${autosave.draft.id}`)
+                          ? "entry chosen"
+                          : "entry"
+                      }
+                      onClick={() => switchEntry(entry)}
+                    >
+                      <strong>{entry.title}</strong>
+                      <time
+                        dateTime={entry.entryDate ?? entry.createdAt}
+                        title={`Created ${date(entry.createdAt)}`}
+                      >
+                        {date(entry.entryDate ?? entry.createdAt)}
+                      </time>
+                      <p>
+                        {entry.body.replace(/[#*_>`\[\]]/g, "").slice(0, 95)}
+                      </p>
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      className="entry-delete"
+                      aria-label={`Delete Entry: ${entry.title}`}
+                      title={`Delete Entry: ${entry.title}`}
+                      disabled={busy}
+                      onClick={() => deleteEntry(entry)}
+                    >
+                      <Trash2 aria-hidden="true" size={16} />
+                    </Button>
+                  </div>
+                  {index < entries.length - 1 && (
+                    <div className="entry-separator" aria-hidden="true" />
+                  )}
                 </li>
               ))}
             </ol>
@@ -201,6 +303,12 @@ export default function App() {
             </Empty>
           )}
         </section>
+        <SidebarResize
+          width={sidebarWidth ?? 336}
+          onChange={setSidebarWidth}
+          onCommit={commitSidebarWidth}
+          disabled={busy || savingWidth}
+        />
         <div className="sidebar-footer">
           <div className="privacy">
             <small>
@@ -219,6 +327,10 @@ export default function App() {
         {(error || autosave.error) && (
           <Alert variant="destructive" className="error">
             <AlertDescription>{error || autosave.error}</AlertDescription>
+            {deleteConsentNeeded &&
+              error.startsWith("Your entry couldn’t be deleted") && (
+                <a href="/login/?reauth=1">Approve Private Delete Access</a>
+              )}
             {autosave.error && (
               <Button
                 variant="outline"
@@ -233,13 +345,18 @@ export default function App() {
         {settings ? (
           <JournalSettings
             theme={theme}
-            busy={busy}
+            busy={busy || savingWidth}
             onSignOut={signOut}
             onThemeChange={async (next) => {
               setBusy(true);
               setError("");
               try {
-                await journal.savePreferences({ theme: next });
+                await journal.savePreferences({
+                  theme: next,
+                  ...(savedSidebarWidth.current
+                    ? { sidebarWidth: savedSidebarWidth.current }
+                    : {}),
+                });
                 setTheme(next);
               } catch {
                 setError("Your preference could not be saved.");
@@ -251,12 +368,14 @@ export default function App() {
         ) : (
           <>
             <div className="paper-top">
-              <time dateTime={createdAt}>{date(createdAt)}</time>
-              <span>
-                {autosave.status === "idle"
-                  ? "A fresh page"
-                  : "Your private journal"}
-              </span>
+              <EntryDateField
+                value={entryDate ?? createdAt}
+                onChange={(entryDate) => autosave.change({ entryDate })}
+                disabled={busy}
+              />
+              <time className="created-time" dateTime={createdAt}>
+                Created {date(createdAt)}
+              </time>
             </div>
             <fieldset className="composer-fields" disabled={busy} inert={busy}>
               <Input

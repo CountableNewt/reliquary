@@ -1,6 +1,6 @@
 import { BrowserOAuthClient } from "@atproto/oauth-client-browser";
 export const scope =
-  "atproto space:at.reliquary.journal?authority=self&action=read_self&action=create&action=update&manage=create";
+  "atproto space:at.reliquary.journal?authority=self&action=read_self&action=create&action=update&action=delete&manage=create";
 let client: BrowserOAuthClient | undefined;
 let callbackPromise: ReturnType<BrowserOAuthClient["init"]> | undefined;
 

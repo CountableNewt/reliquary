@@ -11,7 +11,8 @@
         "required": ["theme", "createdAt"],
         "properties": {
           "theme": { "type": "string", "enum": ["light", "dark"] },
-          "createdAt": { "type": "string", "format": "datetime" }
+          "createdAt": { "type": "string", "format": "datetime" },
+          "sidebarWidth": { "type": "integer", "minimum": 320, "maximum": 560 }
         }
       }
     }

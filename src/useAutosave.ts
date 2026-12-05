@@ -8,7 +8,8 @@ const freshEntry = (): Entry => ({
   body: "",
   createdAt: new Date().toISOString(),
 });
-const content = (entry: Entry) => JSON.stringify([entry.title, entry.body]);
+const content = (entry: Entry) =>
+  JSON.stringify([entry.title, entry.body, entry.entryDate ?? entry.createdAt]);
 
 /** Serialize private writes while keeping typing responsive and the newest draft intact. */
 export function useAutosave(
@@ -18,6 +19,7 @@ export function useAutosave(
   const [draft, setDraft] = useState(freshEntry);
   const current = useRef(draft);
   const acknowledged = useRef(content(draft));
+  const persisted = useRef(false);
   const writer = useRef(save);
   const notify = useRef(onSaved);
   writer.current = save;
@@ -26,7 +28,10 @@ export function useAutosave(
   const [error, setError] = useState("");
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const inFlight = useRef<Promise<boolean> | undefined>(undefined);
-  const dirty = () => content(current.current) !== acknowledged.current;
+  const dirty = () =>
+    content(current.current) !== acknowledged.current &&
+    (persisted.current ||
+      Boolean(current.current.title.trim() || current.current.body.trim()));
 
   function flush(): Promise<boolean> {
     clearTimeout(timer.current);
@@ -41,6 +46,7 @@ export function useAutosave(
           const snapshot = { ...current.current };
           const saved = await writer.current!(snapshot);
           // Adopt the canonical identity without replacing text typed in flight.
+          persisted.current = true;
           current.current = { ...current.current, id: saved.id };
           setDraft(current.current);
           acknowledged.current = content(snapshot);
@@ -63,7 +69,7 @@ export function useAutosave(
     });
     return pending;
   }
-  function change(patch: Partial<Pick<Entry, "title" | "body">>) {
+  function change(patch: Partial<Pick<Entry, "title" | "body" | "entryDate">>) {
     current.current = { ...current.current, ...patch };
     setDraft(current.current);
     clearTimeout(timer.current);
@@ -72,13 +78,15 @@ export function useAutosave(
       timer.current = setTimeout(() => {
         void flush();
       }, 800);
-    } else if (!inFlight.current) setStatus("saved");
+    } else if (!inFlight.current)
+      setStatus(persisted.current ? "saved" : "idle");
   }
   // Call only after flush succeeds, so no write can land in a different draft.
   function open(entry?: Entry) {
     clearTimeout(timer.current);
     current.current = entry ? { ...entry } : freshEntry();
     acknowledged.current = content(current.current);
+    persisted.current = Boolean(entry);
     setDraft(current.current);
     setStatus(entry ? "saved" : "idle");
     setError("");

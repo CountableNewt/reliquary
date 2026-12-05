@@ -10,9 +10,11 @@ export interface Entry {
   title: string;
   body: string;
   createdAt: string;
+  entryDate?: string;
 }
 export interface Preferences {
   theme: "light" | "dark";
+  sidebarWidth?: number;
 }
 type Json = Record<string, unknown>;
 
@@ -34,6 +36,11 @@ const recordKey = (value: unknown): value is string =>
   /^[A-Za-z0-9._~:-]{1,512}$/.test(value) &&
   value !== "." &&
   value !== "..";
+const sidebarWidth = (value: unknown): value is number =>
+  typeof value === "number" &&
+  Number.isInteger(value) &&
+  value >= 320 &&
+  value <= 560;
 
 /** All journal data stays in an owner-bound personal Space; public repo APIs are never used. */
 export async function openJournal(session: OAuthSession) {
@@ -212,7 +219,8 @@ export async function openJournal(session: OAuthSession) {
           value.title.length > 300 ||
           typeof value.body !== "string" ||
           value.body.length > 100_000 ||
-          !timestamp(value.createdAt)
+          !timestamp(value.createdAt) ||
+          (value.entryDate !== undefined && !timestamp(value.entryDate))
         )
           throw new Error("Invalid stored journal entry");
         return {
@@ -222,10 +230,15 @@ export async function openJournal(session: OAuthSession) {
           // represents an otherwise empty autosaved body without schema changes.
           body: value.body === "\n" ? "" : value.body,
           createdAt: value.createdAt,
+          ...(value.entryDate !== undefined
+            ? { entryDate: value.entryDate as string }
+            : {}),
         };
       });
       return entries.sort(
         (a, b) =>
+          Date.parse(b.entryDate ?? b.createdAt) -
+            Date.parse(a.entryDate ?? a.createdAt) ||
           Date.parse(b.createdAt) - Date.parse(a.createdAt) ||
           a.id.localeCompare(b.id),
       );
@@ -251,7 +264,8 @@ export async function openJournal(session: OAuthSession) {
         input.title.length > 300 ||
         input.body.length > 100_000 ||
         (!input.title.trim() && !input.body.trim() && isDraftKey) ||
-        !timestamp(input.createdAt)
+        !timestamp(input.createdAt) ||
+        (input.entryDate !== undefined && !timestamp(input.entryDate))
       )
         throw new Error("Add a title or body before saving your entry.");
       const title = input.title.trim() || "Untitled Entry";
@@ -269,6 +283,9 @@ export async function openJournal(session: OAuthSession) {
           title,
           body,
           createdAt: input.createdAt,
+          ...(input.entryDate !== undefined
+            ? { entryDate: input.entryDate }
+            : {}),
         },
       });
       if (
@@ -283,7 +300,30 @@ export async function openJournal(session: OAuthSession) {
         title,
         body: body === "\n" ? "" : body,
         createdAt: input.createdAt,
+        ...(input.entryDate !== undefined
+          ? { entryDate: input.entryDate }
+          : {}),
       };
+    },
+    async deleteEntry(id: string): Promise<void> {
+      const prefix = uri(ENTRY_COLLECTION, "");
+      const rkey =
+        typeof id === "string" && id.startsWith(prefix)
+          ? id.slice(prefix.length)
+          : undefined;
+      if (!rkey || !recordKey(rkey))
+        throw new Error("Entry does not belong to this private journal.");
+      await verifyPolicy();
+      // deleteRecord ensures absence even on repeated deletion. There is no
+      // conditional deletion field in the Spaces contract.
+      const result = await request("deleteRecord", undefined, {
+        space,
+        repo: owner,
+        collection: ENTRY_COLLECTION,
+        rkey,
+      });
+      if (Object.keys(result).length !== 0)
+        throw new Error("Private journal deletion could not be verified");
     },
     async createEntry(input: Omit<Entry, "id">): Promise<Entry> {
       if (
@@ -291,13 +331,17 @@ export async function openJournal(session: OAuthSession) {
         input.title.length > 300 ||
         !input.body.trim() ||
         input.body.length > 100_000 ||
-        !timestamp(input.createdAt)
+        !timestamp(input.createdAt) ||
+        (input.entryDate !== undefined && !timestamp(input.entryDate))
       )
         throw new Error("Add a title and body before saving your entry.");
       const value = {
         title: input.title.trim(),
         body: input.body,
         createdAt: input.createdAt,
+        ...(input.entryDate !== undefined
+          ? { entryDate: input.entryDate }
+          : {}),
       };
       // Including the draft's original creation timestamp distinguishes entries
       // while preserving identity when the same save is retried after a timeout.
@@ -313,13 +357,18 @@ export async function openJournal(session: OAuthSession) {
         .map((record) => {
           if (
             (record.value.theme !== "light" && record.value.theme !== "dark") ||
-            !timestamp(record.value.createdAt)
+            !timestamp(record.value.createdAt) ||
+            (record.value.sidebarWidth !== undefined &&
+              !sidebarWidth(record.value.sidebarWidth))
           )
             throw new Error("Invalid stored journal preferences");
           return {
             ...record,
             createdAt: record.value.createdAt,
             theme: record.value.theme as Preferences["theme"],
+            ...(record.value.sidebarWidth !== undefined
+              ? { sidebarWidth: record.value.sidebarWidth as number }
+              : {}),
           };
         })
         .sort(
@@ -327,14 +376,29 @@ export async function openJournal(session: OAuthSession) {
             Date.parse(b.createdAt) - Date.parse(a.createdAt) ||
             b.id.localeCompare(a.id),
         );
-      return preferences[0] ? { theme: preferences[0].theme } : undefined;
+      return preferences[0]
+        ? {
+            theme: preferences[0].theme,
+            ...(preferences[0].sidebarWidth !== undefined
+              ? { sidebarWidth: preferences[0].sidebarWidth }
+              : {}),
+          }
+        : undefined;
     },
     async savePreferences(preferences: Preferences): Promise<void> {
       if (preferences.theme !== "light" && preferences.theme !== "dark")
         throw new Error("Invalid journal theme");
+      if (
+        preferences.sidebarWidth !== undefined &&
+        !sidebarWidth(preferences.sidebarWidth)
+      )
+        throw new Error("Invalid journal sidebar width");
       // Immutable snapshots avoid claiming conditional updates that Spaces cannot provide.
       await create(PREFERENCES_COLLECTION, {
         theme: preferences.theme,
+        ...(preferences.sidebarWidth !== undefined
+          ? { sidebarWidth: preferences.sidebarWidth }
+          : {}),
         createdAt: new Date().toISOString(),
       });
     },

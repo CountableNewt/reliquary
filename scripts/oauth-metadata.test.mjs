@@ -15,6 +15,7 @@ test("metadata is origin-bound and grants only the private journal Space", () =>
   );
   assert.equal(metadata.scope.includes("repo:"), false);
   assert.match(metadata.scope, /&action=update&/);
+  assert.match(metadata.scope, /&action=delete&/);
 });
 test("rejects insecure or non-origin metadata URLs", () => {
   for (const value of [

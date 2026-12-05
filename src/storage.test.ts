@@ -453,3 +453,252 @@ it("persists explicit clearing of an existing entry without changing its identit
   expect(saved).toMatchObject({ id, title: "Untitled Entry", body: "" });
   expect(payload.record?.body).toBe("\n");
 });
+
+it("orders backdated entries by entry date while retaining legacy creation metadata", async () => {
+  const legacy = stored("legacy", "Legacy", "2026-12-04T12:00:00Z");
+  const backdated = {
+    ...stored("backdated", "Backdated", "2026-12-05T12:00:00Z"),
+    value: {
+      ...stored("backdated", "Backdated", "2026-12-05T12:00:00Z").value,
+      entryDate: "2026-11-01T12:00:00Z",
+    },
+  };
+  const sameDate = {
+    ...stored("tie", "Tie", "2026-12-05T10:00:00Z"),
+    value: {
+      ...stored("tie", "Tie", "2026-12-05T10:00:00Z").value,
+      entryDate: legacy.value.createdAt,
+    },
+  };
+  const { session } = account((url) =>
+    json(
+      url.pathname.endsWith("getSpace")
+        ? personal
+        : { records: [backdated, legacy, sameDate] },
+    ),
+  );
+  const rows = await (await openJournal(session)).listEntries();
+  expect(rows.map((row) => row.title)).toEqual(["Tie", "Legacy", "Backdated"]);
+  expect(rows[2]).toMatchObject({
+    createdAt: "2026-12-05T12:00:00Z",
+    entryDate: "2026-11-01T12:00:00Z",
+  });
+  expect(rows[1]).not.toHaveProperty("entryDate");
+});
+
+it("preserves createdAt and optional entryDate in updates and legacy creation", async () => {
+  const writes: Record<string, unknown>[] = [];
+  const { session } = account((url, init) => {
+    if (url.pathname.endsWith("getSpace")) return json(personal);
+    const payload = JSON.parse(init!.body as string);
+    writes.push(payload);
+    return json({
+      uri: `${space}/${did}/${ENTRY_COLLECTION}/${payload.rkey}`,
+      cid: "bafytest",
+    });
+  });
+  const store = await openJournal(session);
+  const input = {
+    title: "Earlier moment",
+    body: "A memory",
+    createdAt: "2026-12-05T12:00:00Z",
+    entryDate: "2026-10-01T12:00:00Z",
+  };
+  expect(
+    await store.saveEntry({
+      ...input,
+      id: `${space}/${did}/${ENTRY_COLLECTION}/existing`,
+    }),
+  ).toMatchObject(input);
+  expect(await store.createEntry(input)).toMatchObject(input);
+  await store.createEntry({
+    title: "Legacy",
+    body: "A thought",
+    createdAt: input.createdAt,
+  });
+  expect(writes[0].record).toMatchObject(input);
+  expect(writes[1].record).toMatchObject(input);
+  expect(writes[2].record).not.toHaveProperty("entryDate");
+});
+
+it("rejects malformed optional entry dates before writing or rendering", async () => {
+  const { session, fetchHandler } = account((url) =>
+    json(
+      url.pathname.endsWith("getSpace")
+        ? personal
+        : {
+            records: [
+              {
+                ...stored("invalid", "Wrong date", "2026-12-05T12:00:00Z"),
+                value: {
+                  ...stored("invalid", "Wrong date", "2026-12-05T12:00:00Z")
+                    .value,
+                  entryDate: "yesterday",
+                },
+              },
+            ],
+          },
+    ),
+  );
+  const store = await openJournal(session);
+  await expect(
+    store.saveEntry({
+      id: `${space}/${did}/${ENTRY_COLLECTION}/existing`,
+      title: "Thought",
+      body: "Memory",
+      createdAt: "2026-12-05T12:00:00Z",
+      entryDate: "yesterday",
+    }),
+  ).rejects.toThrow("title or body");
+  expect(fetchHandler).toHaveBeenCalledTimes(1);
+  await expect(store.listEntries()).rejects.toThrow("stored journal entry");
+});
+
+it("deletes only the canonical private entry and supports repeat deletion", async () => {
+  const payloads: unknown[] = [];
+  const { session, fetchHandler } = account((url, init) => {
+    if (url.pathname.endsWith("getSpace")) return json(personal);
+    expect(url.pathname).toBe("/xrpc/com.atproto.space.deleteRecord");
+    payloads.push(JSON.parse(init!.body as string));
+    return json({});
+  });
+  const store = await openJournal(session);
+  const id = `${space}/${did}/${ENTRY_COLLECTION}/existing`;
+  await store.deleteEntry(id);
+  await store.deleteEntry(id);
+  expect(payloads).toEqual(
+    Array(2).fill({
+      space,
+      repo: did,
+      collection: ENTRY_COLLECTION,
+      rkey: "existing",
+    }),
+  );
+  expect(
+    fetchHandler.mock.calls.every(([path]) =>
+      path.includes("com.atproto.space."),
+    ),
+  ).toBe(true);
+});
+
+it("rejects deletion of draft keys, foreign destinations, and malformed entry keys", async () => {
+  const { session, fetchHandler } = account(() => json(personal));
+  const store = await openJournal(session);
+  for (const id of [
+    "e1b76a2d-2a11-4a14-b9de-89a2bc878b1a",
+    "at://public/wrong/key",
+    `${space}/did:plc:someoneelse/${ENTRY_COLLECTION}/key`,
+    `${space}/${did}/${PREFERENCES_COLLECTION}/key`,
+    `${space}/${did}/${ENTRY_COLLECTION}/nested/key`,
+    `${space}/${did}/${ENTRY_COLLECTION}/..`,
+  ]) {
+    await expect(store.deleteEntry(id)).rejects.toThrow("belong");
+  }
+  expect(fetchHandler).toHaveBeenCalledTimes(1);
+});
+
+it("stops deletion when private policy verification fails or the endpoint denies access", async () => {
+  let policyValid = true;
+  let denied = false;
+  const { session, fetchHandler } = account((url) => {
+    if (url.pathname.endsWith("getSpace"))
+      return json({
+        ...personal,
+        policy: policyValid
+          ? personal.policy
+          : { $type: "com.atproto.memberspace.policy" },
+      });
+    return denied
+      ? json({ error: "AuthRequired" }, 403)
+      : json({ unexpected: true });
+  });
+  const store = await openJournal(session);
+  const id = `${space}/${did}/${ENTRY_COLLECTION}/existing`;
+  policyValid = false;
+  await expect(store.deleteEntry(id)).rejects.toThrow("owner-only");
+  expect(fetchHandler).toHaveBeenCalledTimes(2);
+  policyValid = true;
+  denied = true;
+  await expect(store.deleteEntry(id)).rejects.toThrow("private journal");
+  denied = false;
+  await expect(store.deleteEntry(id)).rejects.toThrow(
+    "deletion could not be verified",
+  );
+  expect(
+    fetchHandler.mock.calls.every(([path]) =>
+      path.includes("com.atproto.space."),
+    ),
+  ).toBe(true);
+});
+
+it.each([320, 440, 560])(
+  "round-trips a full preference snapshot with sidebar width %s",
+  async (width) => {
+    let record: Record<string, unknown> | undefined;
+    const { session } = account((url, init) => {
+      if (url.pathname.endsWith("getSpace")) return json(personal);
+      if (url.pathname.endsWith("listRecords"))
+        return json({
+          records: [
+            {
+              collection: PREFERENCES_COLLECTION,
+              rkey: "prefs",
+              cid: "bafytest",
+              value: record,
+            },
+          ],
+        });
+      const payload = JSON.parse(init!.body as string);
+      record = payload.record;
+      return json({
+        uri: `${space}/${did}/${PREFERENCES_COLLECTION}/${payload.rkey}`,
+        cid: "bafytest",
+      });
+    });
+    const store = await openJournal(session);
+    await store.savePreferences({ theme: "dark", sidebarWidth: width });
+    expect(await store.getPreferences()).toEqual({
+      theme: "dark",
+      sidebarWidth: width,
+    });
+  },
+);
+
+it.each([319, 561, 400.5, NaN, Infinity])(
+  "rejects invalid sidebar width %s before writing",
+  async (sidebarWidth) => {
+    const { session, fetchHandler } = account(() => json(personal));
+    const store = await openJournal(session);
+    await expect(
+      store.savePreferences({ theme: "light", sidebarWidth }),
+    ).rejects.toThrow("sidebar width");
+    expect(fetchHandler).toHaveBeenCalledTimes(1);
+  },
+);
+
+it("rejects invalid stored sidebar widths without silently replacing preferences", async () => {
+  const { session } = account((url) =>
+    json(
+      url.pathname.endsWith("getSpace")
+        ? personal
+        : {
+            records: [
+              {
+                collection: PREFERENCES_COLLECTION,
+                rkey: "prefs",
+                cid: "bafytest",
+                value: {
+                  $type: PREFERENCES_COLLECTION,
+                  theme: "light",
+                  createdAt: "2026-12-05T12:00:00Z",
+                  sidebarWidth: 100,
+                },
+              },
+            ],
+          },
+    ),
+  );
+  await expect((await openJournal(session)).getPreferences()).rejects.toThrow(
+    "stored journal preferences",
+  );
+});

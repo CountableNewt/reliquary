@@ -107,3 +107,15 @@ Added avatar, display name and handle beneath sidebar navigation. Public identit
 Moved the journal heading/New Entry action above navigation and the profile card into a fixed bottom footer. Entry rows use a one-line title/snippet, compact creation time, roughly 90px height and 8px vertical gaps. Grid tracks use minmax(0,1fr) so long snippets cannot create internal horizontal overflow. The list scrolls independently while the header and footer stay visible; mobile stacks normally. Canvas and paper dark colors are now #181b16 and #22261e.
 
 Removed the outer Markdown/Preview toggle. The shared editor already supports one active Markdown block with every other block rendered; activating a different block or focusing the title restores the former block's preview. Real-component tests cover switching, formatted rendering, blur and preserved Markdown autosave. Chrome with 20 synthetic entries checked 1460×854, 901×500 and 390×854: heading above tabs, bottom profile fully visible, 8px gaps, 89.6px rows, no sidebar/internal horizontal overflow. Single-block switching and autosave passed. No live private journal data was used.
+
+## Entry management and resizable sidebar — 2026-12-05
+
+Removed the visible Your Journal header and grouped New Entry/All Entries/Settings in one rail. The count is now a list summary so the controls fit even at minimum width. Separators are standalone 1px, zero-radius divs between entries; selection backgrounds retain their own corners.
+
+Each entry has a separate Delete action and named permanent-delete confirmation. Deletion flushes pending saves, verifies the exact personal Space policy and owner-bound record URI, and only removes local state after the PDS succeeds. Refused delete access offers explicit consent renewal; it does not gate journal sign-in. The requested private Space scope adds action=delete.
+
+Backdating edits optional entryDate and orders entries by that value, falling back to createdAt for older records. The actual Created timestamp is retained and remains visible. Date-only empty drafts do not create records or claim to be saved. Sidebar resizing supports pointer capture/cancel, keyboard steps/Home/End and private snapshot persistence; width-saving leaves writing enabled and theme changes preserve width.
+
+117 tests, formatting, TypeScript and build pass. Chrome used the actual storage client against intercepted synthetic private-space responses: confirmed one deletion, verified assigned 2020 date with original 2026 creation time, restored a 488px width after reload, checked 320/560px bounds, same-row controls, straight separators and no overflow at 901×500 or mobile. No live private record was changed.
+
+Published additive schema definitions and independently verified full public values: entry CID bafyreiacixpcmzu2qhbgvsh5clp3ldogdbkx3mn2engimljvbmqg6rjusu; preferences CID bafyreiebr7cqgxqzd2bda7rtwgsx4zsjp4ecq4isytnp7erw5ujxfiwptm. Required fields and existing property definitions were unchanged; Lexicon Garden refreshed both. These records contain only public schemas.

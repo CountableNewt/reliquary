@@ -77,7 +77,7 @@ it("never renders a remote image from a stored journal entry", async () => {
     },
   ]);
   render(<App />);
-  fireEvent.click(await screen.findByRole("button", { name: /No tracking/ }));
+  fireEvent.click(await screen.findByRole("button", { name: /^No tracking/ }));
   await screen.findByDisplayValue("No tracking");
   expect(document.querySelectorAll("img").length).toBe(0);
 });
@@ -94,7 +94,7 @@ it("opens only the selected block as Markdown and keeps other blocks rendered", 
     },
   ]);
   render(<App />);
-  fireEvent.click(await screen.findByRole("button", { name: /Two thoughts/ }));
+  fireEvent.click(await screen.findByRole("button", { name: /^Two thoughts/ }));
   await screen.findByDisplayValue("Two thoughts");
   expect(screen.queryByRole("button", { name: "Preview" })).toBeNull();
   expect(screen.queryByRole("button", { name: "Keep Writing" })).toBeNull();

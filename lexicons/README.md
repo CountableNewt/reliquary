@@ -11,19 +11,24 @@ Spaces provide access control, not end-to-end encryption.
 The OAuth scope in `src/auth.ts` must agree with the hosted client metadata:
 
 ```
-atproto space:at.reliquary.journal?authority=self&action=read_self&action=create&manage=create
+atproto space:at.reliquary.journal?authority=self&action=read_self&action=create&action=update&action=delete&manage=create
 ```
 
-This grants owner-only reads, immutable record creation, and creation of the
-personal journal Space. It grants no public repository writes, record updates,
-deletion, member management, or reads of another account's records. The Space
+This grants owner-only reads, entry creation, updates and deletion, and creation
+of the personal journal Space. It grants no public repository writes, Space
+updates or deletion, member management, or reads of another account's records. The Space
 declaration limits collections to `at.reliquary.entry` and
 `at.reliquary.preferences`. Preferences are append-only snapshots;
 the latest `createdAt` wins, with the URI breaking ties. Concurrent offline clocks
-can affect this ordering. Entries are immutable in this initial application.
-Entry keys bind a SHA-256 digest of the title, body and original creation time.
-Retrying an ambiguous save reuses that key and verifies an existing entry's exact
-private destination and content before treating the retry as successful.
+can affect this ordering. Preference snapshots include the theme and, when set,
+an integer sidebar width from 320 to 560 pixels. Save the complete current
+preferences together; omitted width remains absent for older records.
+
+Entries retain their original `createdAt`. Optional `entryDate` controls journal
+ordering and display without rewriting creation metadata; legacy entries fall
+back to `createdAt`. Autosaves reuse a stable entry key. Spaces replacement is
+unconditional, so simultaneous tabs are last-write-wins. Deletion accepts only
+the exact owner's canonical entry URI and verifies the personal policy first.
 
 Before hosted use:
 
