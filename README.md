@@ -28,22 +28,24 @@ Unsaved writing lives in tab memory and is lost on close after a warning. No jou
 
 Spaces protect against public access; **they are not end-to-end encrypted**. The PDS operator and authorized apps remain trusted. Use a trusted Spaces-capable PDS. Do not treat local simulated tests as proof of live privacy.
 
-## Before live use
+## Deployment and live testing
 
-Follow [the Lexicon and OAuth setup](lexicons/README.md): publish the three schemas under the owned namespace, serve real origin-specific OAuth metadata, verify PDS support, complete OAuth, and independently test unauthorized reads. No deployment or schema publication has been performed. Never publish journal content while publishing schemas.
+The app is live at https://reliquary.at in the Vercel `reliquary` project (Sam Clemente's Team). The `at.reliquary.*` schemas are published and `_lexicon.reliquary.at` delegates to the publisher DID. See [live deployment evidence](docs/live-deployment-2026-12-04.md) for deployment IDs, CIDs and acceptance results. Follow [the Lexicon and OAuth setup](lexicons/README.md) when provisioning another environment. Never publish journal content while publishing schemas.
 
-`next.config.ts` uses `output: "export"`; `npm run build` creates `out/`. `vercel.json` serves that static output and applies CSP, no-referrer and framing protections. OAuth returns to `/` for compatibility, then continues to `/journal/`; callback failures return to `/login/` with a recoverable error. There are no API routes, Server Actions, middleware, journal proxies or deployed Node/Go backend processes. Next and Node are build/development tools only. Any future backend must be Go functions packaged in a container for Vercel.
+`next.config.ts` uses `output: "export"`; `npm run build` creates `out/`. `vercel.json` uses the static hosting preset (`framework: null`) and serves that output and applies CSP, no-referrer and framing protections. OAuth returns to `/` for compatibility, then continues to `/journal/`; callback failures return to `/login/` with a recoverable error. There are no API routes, Server Actions, middleware, journal proxies or deployed Node/Go backend processes. Next and Node are build/development tools only. Any future backend must be Go functions packaged in a container for Vercel.
 
-Set `RELIQUARY_ORIGIN` to the exact public HTTPS origin at build time, or let Vercel supply its deployment-specific `VERCEL_URL`. `scripts/oauth-metadata.mjs` generates `/oauth-client-metadata.json` into `public/` before Next exports it. This contains only public app registration, never journal content or user preferences. With neither variable, local builds omit that file; loopback OAuth still works. Set the origin separately per environment so preview metadata matches its own URL. No real deployment origin has been configured here.
+Set `RELIQUARY_ORIGIN` to the exact public HTTPS origin at build time, or let Vercel supply its deployment-specific `VERCEL_URL`. `scripts/oauth-metadata.mjs` generates `/oauth-client-metadata.json` into `public/` before Next exports it. This contains only public app registration, never journal content or user preferences. With neither variable, local builds omit that file; loopback OAuth still works. Set the origin separately per environment so preview metadata matches its own URL. Production has `RELIQUARY_ORIGIN=https://reliquary.at`; use that canonical domain for sign-in, because other aliases do not match its OAuth metadata.
 
 The original shared Markdown composer remains intact, with shadcn Button, Input, Field, NativeSelect, Alert and Empty components. Warm paper and evening themes map to semantic Tailwind tokens. The Markdown image resolver returns an empty URL so remote images remain blocked even during local development; hosting CSP adds another layer.
 
 ## Verification and limitations
 
-See [verification](docs/verification.md). Live PDS acceptance is outstanding. npm currently reports transitive advisories through the ATProto OAuth SDK's Zod 3 dependency; a major-version override would break its API and has not been forced. Resolve/review before production. Dependencies are locked for reproducibility.
+See [verification](docs/verification.md). Authenticated journal opening, owner-only Space policy and anonymous read denial are verified live; entry/preference round trips and other-account denial remain outstanding. npm currently reports transitive advisories through the ATProto OAuth SDK's Zod 3 dependency; a major-version override would break its API and has not been forced. Resolve/review before production. Dependencies are locked for reproducibility.
 
 ## Appearance
 
 The public pages follow the system light/dark setting and offer a header toggle. That choice is held only in the current client session and resets to the system on a full reload. Signed-in journal appearance is saved through Settings to the private ATProto Space. With no saved preference, the system/current theme is retained. No theme preferences are stored in browser storage or cookies.
 
 Typography uses official Geist Serif Regular throughout, with zero tracking and the existing 1rem/2rem/4rem scale. The official font package is served through Next's local font asset pipeline.
+
+The journal switches from three columns to a stacked layout at 1200px and below.

@@ -396,7 +396,7 @@ form input {
     display: none;
   }
 }
-@media (max-width: 800px) {
+@media (max-width: 1200px) {
   .app {
     grid-template-columns: 1fr;
   }
@@ -547,7 +547,7 @@ form input {
   flex-direction: row;
   align-items: center;
 }
-@media (max-width: 800px) {
+@media (max-width: 1200px) {
   .empty [data-slot="empty-title"],
   .empty [data-slot="empty-header"] > span {
     display: none;
