@@ -1,8 +1,8 @@
 import type { OAuthSession } from "@atproto/oauth-client-browser";
 
-export const SPACE_TYPE = "me.samclemente.reliquary.journal";
-export const ENTRY_COLLECTION = "me.samclemente.reliquary.entry";
-export const PREFERENCES_COLLECTION = "me.samclemente.reliquary.preferences";
+export const SPACE_TYPE = "at.reliquary.journal";
+export const ENTRY_COLLECTION = "at.reliquary.entry";
+export const PREFERENCES_COLLECTION = "at.reliquary.preferences";
 const PERSONAL_POLICY = "com.atproto.personalspace.policy";
 
 export interface Entry {

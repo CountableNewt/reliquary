@@ -1,16 +1,13 @@
 {
   "lexicon": 1,
-  "id": "me.samclemente.reliquary.journal",
+  "id": "at.reliquary.journal",
   "defs": {
     "main": {
       "type": "space",
       "key": "literal:self",
       "title": "Reliquary private journal",
       "description": "An owner-only personal Space for private journal entries, their creation metadata, and immutable preference snapshots.",
-      "collections": [
-        "me.samclemente.reliquary.entry",
-        "me.samclemente.reliquary.preferences"
-      ]
+      "collections": ["at.reliquary.entry", "at.reliquary.preferences"]
     }
   }
 }

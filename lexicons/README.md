@@ -2,7 +2,7 @@
 
 These public **schema definitions contain no journal data**. Journal titles,
 Markdown bodies, creation timestamps and preference snapshots are written only
-to `at:space/{owner DID}/me.samclemente.reliquary.journal/self`. Reliquary verifies
+to `at:space/{owner DID}/at.reliquary.journal/self`. Reliquary verifies
 that the actual Space policy is exactly
 `{"$type":"com.atproto.personalspace.policy"}` before opening or using it.
 There is no public repository fallback. PDS operators can access the data:
@@ -11,14 +11,14 @@ Spaces provide access control, not end-to-end encryption.
 The OAuth scope in `src/auth.ts` must agree with the hosted client metadata:
 
 ```
-atproto space:me.samclemente.reliquary.journal?authority=self&action=read_self&action=create&manage=create
+atproto space:at.reliquary.journal?authority=self&action=read_self&action=create&manage=create
 ```
 
 This grants owner-only reads, immutable record creation, and creation of the
 personal journal Space. It grants no public repository writes, record updates,
 deletion, member management, or reads of another account's records. The Space
-declaration limits collections to `me.samclemente.reliquary.entry` and
-`me.samclemente.reliquary.preferences`. Preferences are append-only snapshots;
+declaration limits collections to `at.reliquary.entry` and
+`at.reliquary.preferences`. Preferences are append-only snapshots;
 the latest `createdAt` wins, with the URI breaking ties. Concurrent offline clocks
 can affect this ordering. Entries are immutable in this initial application.
 Entry keys bind a SHA-256 digest of the title, body and original creation time.
@@ -29,7 +29,7 @@ Before hosted use:
 
 1. Publish all three schema documents through an ATProto schema authority under
    the owner's control and verify NSID resolution. The relevant DNS delegation
-   is `_lexicon.reliquary.samclemente.me`; do not assume a parent namespace's
+   is `_lexicon.reliquary.at`; do not assume a parent namespace's
    delegation is sufficient.
 2. Host `/oauth-client-metadata.json` with the exact production redirect URI and
    matching scope. Renew existing sessions after permission changes.

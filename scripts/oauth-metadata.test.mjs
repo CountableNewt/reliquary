@@ -11,7 +11,7 @@ test("metadata is origin-bound and grants only the private journal Space", () =>
   assert.deepEqual(metadata.redirect_uris, ["https://journal.example/"]);
   assert.match(
     metadata.scope,
-    /^atproto space:me\.samclemente\.reliquary\.journal\?authority=self&/,
+    /^atproto space:at\.reliquary\.journal\?authority=self&/,
   );
   assert.equal(metadata.scope.includes("repo:"), false);
 });
