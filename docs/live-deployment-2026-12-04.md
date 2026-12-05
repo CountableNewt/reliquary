@@ -45,3 +45,7 @@ vercel deploy --prod --yes --scope sam-clemente-s-team --project reliquary
 ```
 
 The production origin is already a project Config variable. Use the canonical custom domain for OAuth, not a deployment-specific alias. Keep generated metadata and `.env*` files out of Git. The known upstream OAuth/Zod advisory chain remains tracked in Tangled issue #2.
+
+## Responsive follow-up deployed
+
+Deployment `dpl_2tsFWgwNY9Nvik2oNx4oKY5EPr6C` (`https://reliquary-oyw1rmfie-sam-clemente-s-team.vercel.app`) serves source `5005c73` at `https://reliquary.at`. After checking that the user's composer was empty, the signed-in tab was refreshed and verified at its actual 901px width: computed grid is a single 901px column with no horizontal overflow. The journal session restored successfully and the live stacked layout was visually inspected. No entry was written or removed.
