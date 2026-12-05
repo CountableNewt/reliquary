@@ -6,14 +6,14 @@ afterEach(cleanup);
 it("shows the public landing and directs both entry points to the separate login page", () => {
   render(<Landing />);
   expect(
-    screen.getByRole("heading", { name: "Keep a little of today." }),
+    screen.getByRole("heading", { name: "Keep a Little of Today." }),
   ).toBeTruthy();
   expect(
-    screen.getByRole("link", { name: "Sign in" }).getAttribute("href"),
+    screen.getByRole("link", { name: "Sign In" }).getAttribute("href"),
   ).toMatch(/^\/login\/?$/);
   expect(
     screen
-      .getByRole("link", { name: "Open your journal" })
+      .getByRole("link", { name: "Open Your Journal" })
       .getAttribute("href"),
   ).toMatch(/^\/login\/?$/);
   expect(screen.queryByRole("heading", { name: "Your journal" })).toBeNull();

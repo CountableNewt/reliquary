@@ -9,7 +9,7 @@ export default function Landing() {
           Reliquary
         </Link>
         <Button variant="ghost" asChild>
-          <Link href="/login/">Sign in</Link>
+          <Link href="/login/">Sign In</Link>
         </Button>
       </header>
       <main className="landing-main">
@@ -17,29 +17,31 @@ export default function Landing() {
           <span className="landing-flourish" aria-hidden="true">
             ❧
           </span>
-          <h1 id="landing-title">Keep a little of today.</h1>
+          <h1 id="landing-title">Keep a Little of Today.</h1>
           <p>
             A quiet place for your thoughts, reflections, and everyday moments.
           </p>
           <Button size="lg" asChild>
-            <Link href="/login/">Open your journal</Link>
+            <Link href="/login/">Open Your Journal</Link>
           </Button>
-          <p className="landing-whisper">Your words. Your space. Your pace.</p>
+          <p className="landing-whisper">
+            A little room to make sense of the day.
+          </p>
         </section>
         <section
           className="landing-features"
           aria-label="A place for your everyday moments"
         >
           <div>
-            <h2>Write freely</h2>
+            <h2>Write Freely</h2>
             <p>Title, Markdown, and a little room to think.</p>
           </div>
           <div>
-            <h2>Return to the small things</h2>
+            <h2>Return to the Small Things</h2>
             <p>Every entry keeps its place in time.</p>
           </div>
           <div>
-            <h2>Keep it personal</h2>
+            <h2>Keep It Personal</h2>
             <p>Stored in your own private ATProto Space.</p>
           </div>
         </section>
