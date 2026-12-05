@@ -1,0 +1,19 @@
+{
+  "lexicon": 1,
+  "id": "me.samclemente.reliquary.preferences",
+  "defs": {
+    "main": {
+      "type": "record",
+      "key": "any",
+      "description": "An immutable private preferences snapshot; the newest creation timestamp wins, with the record URI breaking ties.",
+      "record": {
+        "type": "object",
+        "required": ["theme", "createdAt"],
+        "properties": {
+          "theme": { "type": "string", "enum": ["light", "dark"] },
+          "createdAt": { "type": "string", "format": "datetime" }
+        }
+      }
+    }
+  }
+}

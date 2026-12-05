@@ -1,1 +1,33 @@
-{"name":"reliquary","version":"0.1.0","private":true,"type":"module","scripts":{"dev":"vite --host 127.0.0.1","build":"tsc -b && vite build","test":"vitest run","typecheck":"tsc -b"},"dependencies":{"@stygian/markdown-editor":"file:vendor/markdown-editor-0.1.1-socialwire.3.tgz","@atproto/lex":"latest","@atproto/lex-space":"latest","@atproto/oauth-client-browser":"latest","react":"^19.2.0","react-dom":"^19.2.0","tailwindcss":"^4.0.0"},"devDependencies":{"@types/react":"latest","@types/react-dom":"latest","@vitejs/plugin-react":"latest","vite":"latest","typescript":"latest","vitest":"latest","@tailwindcss/vite":"latest"}}
+{
+  "name": "reliquary",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "tsc -b && vite build",
+    "test": "vitest run",
+    "typecheck": "tsc -b",
+    "format:check": "prettier --check src vite.config.ts index.html tsconfig.json package.json lexicons/*.json"
+  },
+  "dependencies": {
+    "@atproto/oauth-client-browser": "0.5.21",
+    "@stygian/markdown-editor": "file:vendor/markdown-editor-0.1.1-socialwire.3.tgz",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "tailwindcss": "^4.0.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "4.3.5",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.14",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "jsdom": "^31.0.1",
+    "prettier": "^3.10.2",
+    "typescript": "7.0.2",
+    "vite": "8.4.1",
+    "vitest": "5.1.2"
+  }
+}
