@@ -209,7 +209,7 @@ describe("journal workflow", () => {
     expect(screen.queryByLabelText("Entry Title")).toBeNull();
     expect(
       screen
-        .getByRole("link", { name: "Return to sign in" })
+        .getByRole("link", { name: "Return to Sign In" })
         .getAttribute("href"),
     ).toBe("/login/?reauth=1");
   });
@@ -221,7 +221,7 @@ describe("journal workflow", () => {
     expect(screen.queryByRole("heading", { name: "Your Journal" })).toBeNull();
     expect(
       screen
-        .getByRole("link", { name: "Return to sign in" })
+        .getByRole("link", { name: "Return to Sign In" })
         .getAttribute("href"),
     ).toBe("/login/?reauth=1");
     expect(mocks.saveEntry).not.toHaveBeenCalled();

@@ -135,7 +135,7 @@ export default function App() {
             <Alert variant="destructive">
               <AlertDescription>{error}</AlertDescription>
             </Alert>
-            <a href="/login/?reauth=1">Return to sign in</a>
+            <a href="/login/?reauth=1">Return to Sign In</a>
           </>
         ) : (
           <p role="status">Opening your private journal…</p>
