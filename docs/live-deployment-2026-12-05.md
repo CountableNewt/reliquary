@@ -23,3 +23,9 @@ Application source `32c35e8` is READY at https://reliquary.at in deployment `dpl
 Production Chrome checked six real account suggestions, keyboard selection without submitting sign-in, outlined/versioned favicon, and all three browser titles. Local Chrome verified desktop/mobile and first-line editor geometry; 71 app tests and 28 package tests pass, along with formatting, types, lint where configured, and builds. Production assets contain the measured first-line alignment implementation. No live private journal record was written.
 
 The canonical package source is `07a37c86170970466fc78721579151530aa560c2`, reviewed in https://tangled.org/samclemente.me/markdown-editor/pulls/3. Tangled does not expose a native draft flag through the installed CLI, so the review-only PR is titled Draft and explicitly excludes merging/publishing. It is not merged or released to npm. The exact vendored artifact and provenance are committed in Reliquary. The existing unrelated later-block textarea labeling defect is tracked separately in the package's issue #2.
+
+## Signed-in profile card release
+
+Source `b817e4d` is READY at https://reliquary.at in deployment `dpl_8xUpeWkfMVoQNPSogNjm8BDW5BMj` (unique URL https://reliquary-lofsipvbi-sam-clemente-s-team.vercel.app). The sidebar shows the signed-in account's public avatar, display name and handle without blocking journal access. Credential-free public image fetches produce temporary local blob URLs; journal image restrictions and OAuth scopes remain unchanged.
+
+83 app tests, formatting, TypeScript and production build pass. Chrome verified the actual public photo and account details through an isolated in-memory journal, desktop/mobile/short-height layout and theme behavior. Production assets contain the profile component. No private journal content was used by verification.
