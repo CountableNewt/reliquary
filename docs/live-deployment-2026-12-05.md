@@ -47,3 +47,9 @@ Source `e1e8e6a` is READY at https://reliquary.at in deployment `dpl_AaXxVrEKeoA
 Source `c664267` is READY at https://reliquary.at in deployment `dpl_8tj6GNQt3KCW3WwxLGfjwwKvJViZ` (unique URL https://reliquary-fag471w1m-sam-clemente-s-team.vercel.app). Selection, hover and keyboard focus highlight the entire entry row, including the separate delete control. Public and browser OAuth metadata share one definition. New authorization carries the exact metadata through SDK-protected state; only a matching callback records consent for that account. Legacy or changed metadata requires fresh sign-in without comparing provider-normalized scopes. A restored session or metadata change during authorization cannot stamp new consent.
 
 121 tests (119 Vitest and 2 metadata), formatting, TypeScript and production build pass. Isolated Chrome verified full-row states in both themes and live journal-to-sign-in navigation. Production assets contain both changes. Existing users intentionally need one fresh sign-in after this release; actual account consent remains for user acceptance. No live private journal record was changed. Tangled issue #1 records the implementation and validation.
+
+## OpenGraph card release
+
+Source `3310d4d` is READY at https://reliquary.at in deployment `dpl_2Cj3kuDnygxgi8RVnBbQBqW2AqiR` (unique URL https://reliquary-c9g5c7apk-sam-clemente-s-team.vercel.app). The static 1200×630 PNG uses Geist Serif, the flourish and cream/moss brand styling. Root OpenGraph and Twitter summary_large_image tags include its absolute URL, dimensions and alt text; no private data is used. Source artwork lives in scripts/opengraph.html.
+
+121 tests, formatting, TypeScript and production build pass. Chrome rendered and visually verified the artwork. All three live pages expose the social tags, and the deployed image is image/png with the expected dimensions and exact source bytes. Tangled issue #1 records the work.
