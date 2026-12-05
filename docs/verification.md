@@ -35,3 +35,13 @@ Next.js 16.5 App Router, official shadcn/ui Radix components and Tailwind CSS 4/
 ## Production gate
 
 Publish/resolve schemas, host OAuth metadata and security headers, resolve/review dependency advisories, complete live acceptance with a Spaces-capable PDS, and independently verify unauthenticated and other-account read denial before trusting real journal content to the app.
+
+## Separate landing and login — December 4, 2026
+
+Public `/` now has an editorial landing page; `/login/` contains only the ATProto sign-in form; `/journal/` restores the session and verifies the personal Space before showing the original journal layout. Root OAuth redirects remain compatible with existing metadata. Error recovery bypasses stale restored sessions when explicitly reauthorizing. Callback initialization is cached to avoid consuming an OAuth code twice under StrictMode.
+
+37 application tests plus two metadata tests cover the journal, real composer, public landing links, no-shell signed-out gate, login and failed-session recovery, normalized handle submission, callback success/error, and StrictMode callback URL cleanup. TypeScript, formatting and static Next export pass. All three routes are static files; there is no backend.
+
+Chrome verified landing → login, handle entry, direct signed-out journal → login, back-home navigation and mobile rendering with no JavaScript page errors or horizontal overflow. No real authorization was submitted. Compared `docs/landing-concept.png` against desktop/mobile captures with `view_image`: headline/copy, open hero/three-column layout, parchment/moss palette, serif/sans hierarchy, CTA contrast, dividers and spacing. Desktop checked at the concept's 1488×1056 native size; mobile at 390×844. The existing typeset flourish replaces the concept's botanical illustration intentionally, avoiding a new raster decoration. Login extends the same design system without journal chrome. Above-the-fold copy matches the concept except that intentional flourish.
+
+Fixed the landing CTA foreground after visual review. Original authenticated layout retained; new shell guards and session-return behavior are covered by component tests. Live PDS and authorization acceptance prerequisites remain unchanged.

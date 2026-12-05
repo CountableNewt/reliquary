@@ -2,6 +2,22 @@ import { BrowserOAuthClient } from "@atproto/oauth-client-browser";
 export const scope =
   "atproto space:me.samclemente.reliquary.journal?authority=self&action=read_self&action=create&manage=create";
 let client: BrowserOAuthClient | undefined;
+let callbackPromise: ReturnType<BrowserOAuthClient["init"]> | undefined;
+
+export function hasOAuthCallback(location: { search: string; hash: string }) {
+  return [
+    location.search.replace(/^\?/, ""),
+    location.hash.replace(/^#/, ""),
+  ].some((value) => {
+    const params = new URLSearchParams(value);
+    return params.has("code") || (params.has("error") && params.has("state"));
+  });
+}
+
+/** StrictMode can mount twice; an OAuth authorization code must be consumed once. */
+export function completeOAuthCallback() {
+  return (callbackPromise ??= authClient().init());
+}
 export function authClient() {
   if (client) return client;
   const origin = window.location.origin;

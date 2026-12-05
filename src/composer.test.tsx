@@ -11,7 +11,7 @@ const mocks = vi.hoisted(() => ({
 }));
 vi.mock("./auth", () => ({
   authClient: () => ({
-    init: async () => ({ session: { did: "did:plc:test" } }),
+    initRestore: async () => ({ session: { did: "did:plc:test" } }),
   }),
 }));
 vi.mock("./storage", () => ({ openJournal: async () => mocks }));

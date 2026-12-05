@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-Open http://127.0.0.1:3000 in Chrome. Use the numeric loopback address for OAuth. Sign in with an ATProto handle; no account password is collected by Reliquary.
+Open http://127.0.0.1:3000 in Chrome. The public landing lives at `/`, sign-in at `/login/`, and the authenticated journal at `/journal/`. Signed-out journal visits redirect to login before rendering journal content. Use the numeric loopback address for OAuth. Sign in with an ATProto handle; no account password is collected by Reliquary.
 
 ```sh
 npm test
@@ -32,7 +32,7 @@ Spaces protect against public access; **they are not end-to-end encrypted**. The
 
 Follow [the Lexicon and OAuth setup](lexicons/README.md): publish the three schemas under the owned namespace, serve real origin-specific OAuth metadata, verify PDS support, complete OAuth, and independently test unauthorized reads. No deployment or schema publication has been performed. Never publish journal content while publishing schemas.
 
-`next.config.ts` uses `output: "export"`; `npm run build` creates `out/`. `vercel.json` serves that static output and applies CSP, no-referrer and framing protections. There are no API routes, Server Actions, middleware, journal proxies or deployed Node/Go backend processes. Next and Node are build/development tools only. Any future backend must be Go functions packaged in a container for Vercel.
+`next.config.ts` uses `output: "export"`; `npm run build` creates `out/`. `vercel.json` serves that static output and applies CSP, no-referrer and framing protections. OAuth returns to `/` for compatibility, then continues to `/journal/`; callback failures return to `/login/` with a recoverable error. There are no API routes, Server Actions, middleware, journal proxies or deployed Node/Go backend processes. Next and Node are build/development tools only. Any future backend must be Go functions packaged in a container for Vercel.
 
 Set `RELIQUARY_ORIGIN` to the exact public HTTPS origin at build time, or let Vercel supply its deployment-specific `VERCEL_URL`. `scripts/oauth-metadata.mjs` generates `/oauth-client-metadata.json` into `public/` before Next exports it. This contains only public app registration, never journal content or user preferences. With neither variable, local builds omit that file; loopback OAuth still works. Set the origin separately per environment so preview metadata matches its own URL. No real deployment origin has been configured here.
 

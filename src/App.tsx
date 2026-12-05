@@ -8,7 +8,7 @@ import {
 } from "@stygian/markdown-editor";
 import { Button } from "./components/ui/button";
 import { Input } from "./components/ui/input";
-import { Field, FieldGroup, FieldLabel } from "./components/ui/field";
+import { Field, FieldLabel } from "./components/ui/field";
 import { Alert, AlertDescription } from "./components/ui/alert";
 import {
   NativeSelect,
@@ -21,6 +21,7 @@ import {
   EmptyDescription,
 } from "./components/ui/empty";
 import { authClient } from "./auth";
+import { navigate } from "./navigation";
 import { openJournal, type Entry } from "./storage";
 
 type Journal = Awaited<ReturnType<typeof openJournal>>;
@@ -32,7 +33,6 @@ const date = (value: string) =>
 export default function App() {
   const [journal, setJournal] = useState<Journal>();
   const [entries, setEntries] = useState<Entry[]>([]);
-  const [handle, setHandle] = useState("");
   const [busy, setBusy] = useState(true);
   const [error, setError] = useState("");
   const [selected, setSelected] = useState<Entry>();
@@ -46,8 +46,11 @@ export default function App() {
     let active = true;
     void (async () => {
       try {
-        const result = await authClient().init();
-        if (!result) return;
+        const result = await authClient().initRestore();
+        if (!result) {
+          if (active) navigate("/login/");
+          return;
+        }
         const store = await openJournal(result.session);
         const [rows, prefs] = await Promise.all([
           store.listEntries(),
@@ -128,6 +131,21 @@ export default function App() {
       setBusy(false);
     }
   }
+  if (!journal)
+    return (
+      <main className="auth-gate">
+        {error ? (
+          <>
+            <Alert variant="destructive">
+              <AlertDescription>{error}</AlertDescription>
+            </Alert>
+            <a href="/login/?reauth=1">Return to sign in</a>
+          </>
+        ) : (
+          <p role="status">Opening your private journal…</p>
+        )}
+      </main>
+    );
   return (
     <div className="app">
       <aside className="rail">
@@ -195,9 +213,7 @@ export default function App() {
               <span>❧</span>
               <EmptyTitle>Your story belongs here.</EmptyTitle>
               <EmptyDescription>
-                {journal
-                  ? "Begin with a thought, a small joy, or simply how today felt."
-                  : "Sign in to open your private journal. Your entries will appear here."}
+                Begin with a thought, a small joy, or simply how today felt.
               </EmptyDescription>
             </EmptyHeader>
           </Empty>
@@ -240,73 +256,29 @@ export default function App() {
             </Field>
             <Button
               variant="outline"
+              disabled={busy}
               onClick={async () => {
                 if (
                   (title || body) &&
                   !window.confirm("Sign out and discard unsaved writing?")
                 )
                   return;
-                await authClient().revoke(
-                  (await authClient().initRestore())!.session.did,
-                );
-                window.location.reload();
-              }}
-            >
-              Sign out
-            </Button>
-          </>
-        ) : !journal ? (
-          <div className="welcome">
-            <span className="flourish">❧</span>
-            <h2>
-              A moment,
-              <br />
-              just for you.
-            </h2>
-            <p>
-              Gather your thoughts. Keep the small things.
-              <br />
-              Let the day settle onto the page.
-            </p>
-            <form
-              onSubmit={async (e) => {
-                e.preventDefault();
                 setBusy(true);
-                setError("");
                 try {
-                  await authClient().signInRedirect(handle.trim());
+                  const current = await authClient().initRestore();
+                  if (current) await authClient().revoke(current.session.did);
+                  navigate("/login/");
                 } catch {
                   setError(
-                    "Sign-in could not start. Check your handle and try again.",
+                    "Sign-out could not be completed. Please try again.",
                   );
                   setBusy(false);
                 }
               }}
             >
-              <FieldGroup>
-                <Field>
-                  <FieldLabel htmlFor="handle">Your ATProto handle</FieldLabel>
-                  <Input
-                    id="handle"
-                    placeholder="you.bsky.social"
-                    value={handle}
-                    onChange={(e) => setHandle(e.target.value)}
-                    required
-                    autoCapitalize="none"
-                    autoCorrect="off"
-                  />
-                </Field>
-              </FieldGroup>
-              <Button type="submit" size="lg" disabled={busy}>
-                {busy ? "Opening your journal…" : "Open my journal"}
-              </Button>
-            </form>
-            <small>
-              Stored in an owner-only ATProto Space.
-              <br />
-              No public posts. No analytics. No remote images.
-            </small>
-          </div>
+              Sign out
+            </Button>
+          </>
         ) : (
           <>
             <div className="paper-top">

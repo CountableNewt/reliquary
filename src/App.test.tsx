@@ -14,8 +14,13 @@ const mocks = vi.hoisted(() => ({
   createEntry: vi.fn(),
   getPreferences: vi.fn(),
   savePreferences: vi.fn(),
+  navigate: vi.fn(),
+  revoke: vi.fn(),
 }));
-vi.mock("./auth", () => ({ authClient: () => ({ init: mocks.init }) }));
+vi.mock("./auth", () => ({
+  authClient: () => ({ initRestore: mocks.init, revoke: mocks.revoke }),
+}));
+vi.mock("./navigation", () => ({ navigate: mocks.navigate }));
 vi.mock("./storage", () => ({ openJournal: async () => mocks }));
 vi.mock("@stygian/markdown-editor", () => ({
   MarkdownBlockEditor: ({
@@ -44,6 +49,35 @@ beforeEach(() => {
   mocks.getPreferences.mockResolvedValue({ theme: "light" });
 });
 describe("journal workflow", () => {
+  it("revokes the session and returns to the separate login page on sign out", async () => {
+    render(<App />);
+    await screen.findByLabelText("Entry title");
+    fireEvent.click(screen.getByRole("button", { name: "Settings" }));
+    fireEvent.click(screen.getByRole("button", { name: "Sign out" }));
+    await waitFor(() => expect(mocks.navigate).toHaveBeenCalledWith("/login/"));
+    expect(mocks.revoke).toHaveBeenCalledWith("did:plc:test");
+  });
+  it("keeps the journal open with a recoverable error when sign out fails", async () => {
+    mocks.revoke.mockRejectedValue(new Error("offline"));
+    render(<App />);
+    await screen.findByLabelText("Entry title");
+    fireEvent.click(screen.getByRole("button", { name: "Settings" }));
+    fireEvent.click(screen.getByRole("button", { name: "Sign out" }));
+    await screen.findByRole("alert");
+    expect(mocks.navigate).not.toHaveBeenCalled();
+    expect(
+      (screen.getByRole("button", { name: "Sign out" }) as HTMLButtonElement)
+        .disabled,
+    ).toBe(false);
+  });
+  it("redirects signed-out visitors without rendering the journal shell", async () => {
+    mocks.init.mockResolvedValue(undefined);
+    render(<App />);
+    await waitFor(() => expect(mocks.navigate).toHaveBeenCalledWith("/login/"));
+    expect(screen.queryByRole("heading", { name: "Your journal" })).toBeNull();
+    expect(screen.queryByLabelText("Your ATProto handle")).toBeNull();
+    expect(screen.queryByLabelText("Entry title")).toBeNull();
+  });
   it("locks the draft while its saved snapshot is in flight", async () => {
     render(<App />);
     const title = await screen.findByLabelText("Entry title");
@@ -119,6 +153,12 @@ describe("journal workflow", () => {
     render(<App />);
     await screen.findByRole("alert");
     expect(screen.queryByLabelText("Entry title")).toBeNull();
+    expect(screen.queryByRole("heading", { name: "Your journal" })).toBeNull();
+    expect(
+      screen
+        .getByRole("link", { name: "Return to sign in" })
+        .getAttribute("href"),
+    ).toBe("/login/?reauth=1");
     expect(mocks.createEntry).not.toHaveBeenCalled();
   });
   it("only applies a theme after its space write succeeds", async () => {

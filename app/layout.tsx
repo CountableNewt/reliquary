@@ -5,6 +5,7 @@ export const metadata: Metadata = {
   title: "Reliquary — Your private journal",
   description: "A quiet, private journal powered by ATProto personal Spaces.",
   referrer: "no-referrer",
+  icons: { icon: "/favicon.svg" },
   robots: { index: false, follow: false },
 };
 

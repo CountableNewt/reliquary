@@ -1,10 +1,16 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import Landing from "../src/Landing";
 
-// OAuth and journal data belong exclusively to the owner's browser session.
-const Journal = dynamic(() => import("../src/App"), { ssr: false });
+// Preserve existing root OAuth callbacks without putting journal UI on the landing page.
+const AuthReturn = dynamic(() => import("../src/AuthReturn"), { ssr: false });
 
 export default function Home() {
-  return <Journal />;
+  return (
+    <>
+      <Landing />
+      <AuthReturn />
+    </>
+  );
 }
