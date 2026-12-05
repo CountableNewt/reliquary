@@ -146,77 +146,77 @@ export default function App() {
     );
   return (
     <div className="app">
-      <aside className="rail">
-        <a className="wordmark" href="/">
-          Reliquary<span>keep a little of today.</span>
-        </a>
-        <Button
-          variant="ghost"
-          className="nav active"
-          onClick={() => setSettings(false)}
-        >
-          ▤ <span>All entries</span>
-          <small>{entries.length}</small>
-        </Button>
+      <aside className="journal-sidebar">
+        <div className="rail">
+          <a className="wordmark" href="/">
+            Reliquary<span>keep a little of today.</span>
+          </a>
+          <nav className="journal-nav" aria-label="Journal">
+            <Button
+              variant="ghost"
+              className="nav active"
+              onClick={() => setSettings(false)}
+            >
+              ▤ <span>All entries</span>
+              <small>{entries.length}</small>
+            </Button>
+            <Button
+              variant="ghost"
+              className="nav settings"
+              disabled={!journal || busy}
+              onClick={() => setSettings(!settings)}
+            >
+              Settings
+            </Button>
+          </nav>
+        </div>
+        <section className="entry-list">
+          <header>
+            <h1>Your journal</h1>
+            <Button size="lg" onClick={newEntry} disabled={busy}>
+              + New entry
+            </Button>
+          </header>
+          <p className="list-caption">A little room to remember.</p>
+          {entries.length ? (
+            <ol>
+              {entries.map((entry) => (
+                <li key={entry.id}>
+                  <Button
+                    variant="ghost"
+                    className={
+                      selected?.id === entry.id ? "entry chosen" : "entry"
+                    }
+                    onClick={() => select(entry)}
+                  >
+                    <strong>{entry.title}</strong>
+                    <time dateTime={entry.createdAt}>
+                      {date(entry.createdAt)}
+                    </time>
+                    <p>{entry.body.replace(/[#*_>`\[\]]/g, "").slice(0, 95)}</p>
+                  </Button>
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <Empty className="empty">
+              <EmptyHeader>
+                <span>❧</span>
+                <EmptyTitle>Your story belongs here.</EmptyTitle>
+                <EmptyDescription>
+                  Begin with a thought, a small joy, or simply how today felt.
+                </EmptyDescription>
+              </EmptyHeader>
+            </Empty>
+          )}
+        </section>
         <div className="privacy">
-          <span aria-hidden>♧</span>
-          <p>
-            A quiet place for your thoughts, reflections, and everyday moments.
-          </p>
           <small>
             Only you and your authorized apps can access your personal space.
             Your PDS hosts the data.
           </small>
         </div>
-        <Button
-          variant="ghost"
-          className="nav settings"
-          disabled={!journal || busy}
-          onClick={() => setSettings(!settings)}
-        >
-          Settings
-        </Button>
       </aside>
-      <section className="entry-list">
-        <header>
-          <h1>Your journal</h1>
-          <Button size="lg" onClick={newEntry} disabled={busy}>
-            + New entry
-          </Button>
-        </header>
-        <p className="list-caption">A little room to remember.</p>
-        {entries.length ? (
-          <ol>
-            {entries.map((entry) => (
-              <li key={entry.id}>
-                <Button
-                  variant="ghost"
-                  className={
-                    selected?.id === entry.id ? "entry chosen" : "entry"
-                  }
-                  onClick={() => select(entry)}
-                >
-                  <strong>{entry.title}</strong>
-                  <time dateTime={entry.createdAt}>
-                    {date(entry.createdAt)}
-                  </time>
-                  <p>{entry.body.replace(/[#*_>`\[\]]/g, "").slice(0, 95)}</p>
-                </Button>
-              </li>
-            ))}
-          </ol>
-        ) : (
-          <Empty className="empty">
-            <EmptyHeader>
-              <span>❧</span>
-              <EmptyTitle>Your story belongs here.</EmptyTitle>
-              <EmptyDescription>
-                Begin with a thought, a small joy, or simply how today felt.
-              </EmptyDescription>
-            </EmptyHeader>
-          </Empty>
-        )}
-      </section>
       <main className="paper">
         {error && (
           <Alert variant="destructive" className="error">

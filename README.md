@@ -48,4 +48,4 @@ The public pages follow the system light/dark setting and offer a header toggle.
 
 Typography uses official Geist Serif Regular throughout, with zero tracking and the existing 1rem/2rem/4rem scale. The official font package is served through Next's local font asset pipeline.
 
-The journal switches from three columns to a stacked layout at 1200px and below.
+The journal uses two columns: a viewport-height sidebar with independently scrolling entries, and the editor. It stacks at 900px and below.
