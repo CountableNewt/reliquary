@@ -49,3 +49,5 @@ The public pages follow the system light/dark setting and offer a header toggle.
 Typography uses official Geist Serif Regular throughout, with zero tracking and the existing 1rem/2rem/4rem scale. The official font package is served through Next's local font asset pipeline.
 
 The journal uses two columns: a viewport-height sidebar with independently scrolling entries, and the editor. It stacks at 900px and below.
+
+Account inputs use [typeahead.waow.tech](https://typeahead.waow.tech/llms.txt) for public handle/display-name suggestions. The reusable `AccountInput` currently serves sign-in, with keyboard/pointer selection, debouncing, aborting stale queries, bounded in-memory caching and rate-limit cooldown. Manual handles and DIDs still work when search fails. Requests omit credentials and referrers; profile images are not loaded. Journal titles and bodies are never sent to this search service.

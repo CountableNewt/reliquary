@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { authClient } from "./auth";
 import { navigate } from "./navigation";
 import { Button } from "./components/ui/button";
-import { Input } from "./components/ui/input";
+import { AccountInput } from "./AccountInput";
 import { Field, FieldGroup, FieldLabel } from "./components/ui/field";
 import { Alert, AlertDescription } from "./components/ui/alert";
 
@@ -100,11 +100,11 @@ export default function Login() {
             <FieldGroup>
               <Field>
                 <FieldLabel htmlFor="handle">Your ATProto Handle</FieldLabel>
-                <Input
+                <AccountInput
                   id="handle"
                   placeholder="you.bsky.social"
                   value={handle}
-                  onChange={(event) => setHandle(event.target.value)}
+                  onValueChange={setHandle}
                   required
                   disabled={busy}
                   autoCapitalize="none"
