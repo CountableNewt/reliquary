@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { GeistSerifRegular } from "geist/font/serif/regular";
 import "../src/styles.css";
 import { ThemeProvider } from "../src/theme";
 
@@ -16,7 +17,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html
+      lang="en"
+      className={GeistSerifRegular.variable}
+      suppressHydrationWarning
+    >
       <head>
         <script
           dangerouslySetInnerHTML={{

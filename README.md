@@ -45,3 +45,5 @@ See [verification](docs/verification.md). Live PDS acceptance is outstanding. np
 ## Appearance
 
 The public pages follow the system light/dark setting and offer a header toggle. That choice is held only in the current client session and resets to the system on a full reload. Signed-in journal appearance is saved through Settings to the private ATProto Space. With no saved preference, the system/current theme is retained. No theme preferences are stored in browser storage or cookies.
+
+Typography uses official Geist Serif Regular throughout, with zero tracking and the existing 1rem/2rem/4rem scale. The official font package is served through Next's local font asset pipeline.
