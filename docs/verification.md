@@ -91,3 +91,7 @@ Integrated the canonical public `tech.waow.typeahead.searchActors` endpoint thro
 ## Flourish favicon and Title Case — 2026-12-05
 
 Replaced the R favicon with a self-contained vector outline of the landing page's ❧ fallback glyph, with light/dark colors and a versioned icon URL to refresh cached favicons. The Geist Serif font does not contain this glyph, so the visible macOS fallback outline was used instead of embedding a font. Browser titles are now Reliquary — Your Private Journal, Sign In — Reliquary, and Your Journal — Reliquary. Login's main heading is A Moment, Just for You; other main headings already used Title Case. User-written titles and prose are unchanged.
+
+## Shared editor package spacing — 2026-12-05
+
+Upgraded to canonical @stygian/markdown-editor 0.1.2, source 07a37c8 on feature/block-spacing-alignment. The fix lives in the package, not Reliquary overrides: active/preview text surfaces have 12px horizontal and 8px vertical inset; grips follow actual first-line metrics, independent of wrapping/full-block height and desktop/mobile target sizes. Package 28 tests/types/lint/build pass. Chrome consumer checks at 1440/390px and preview font sizes 16/32/64 measured a maximum first-line grip error below 0.01px and 12px content inset, including active multiline text. Existing editor behavior and 71 Reliquary tests remain passing. Exact artifact provenance is recorded under vendor; the prior patched artifact remains as historical provenance. No live private test entry was written.
