@@ -57,7 +57,9 @@ beforeEach(() => {
   });
   mocks.saveEntry.mockImplementation(async (entry) => ({
     ...entry,
-    id: `at:space/owner/at.reliquary.journal/self/owner/at.reliquary.entry/${entry.id}`,
+    id: entry.id.startsWith("at:space/")
+      ? entry.id
+      : `at:space/owner/at.reliquary.journal/self/owner/at.reliquary.entry/${entry.id}`,
   }));
   mocks.listEntries.mockResolvedValue([]);
   mocks.getPreferences.mockResolvedValue({ theme: "light" });
@@ -75,7 +77,9 @@ describe("journal workflow", () => {
     mocks.getPreferences.mockResolvedValue({ theme: "light" });
     render(<App />);
     await screen.findByLabelText("Entry Title");
-    expect(document.documentElement.dataset.theme).toBe("light");
+    await waitFor(() =>
+      expect(document.documentElement.dataset.theme).toBe("light"),
+    );
     vi.unstubAllGlobals();
   });
   it("keeps the system theme when there is no saved preference", async () => {

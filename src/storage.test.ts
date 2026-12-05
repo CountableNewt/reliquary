@@ -435,3 +435,21 @@ describe("private journal storage", () => {
     await expect(journal.createEntry(draft)).rejects.toThrow("did not match");
   });
 });
+
+it("persists explicit clearing of an existing entry without changing its identity", async () => {
+  let payload: { rkey?: string; record?: { body?: string } } = {};
+  const { session } = account((url, init) => {
+    if (url.pathname.endsWith("getSpace")) return json(personal);
+    payload = JSON.parse(init!.body as string);
+    return json({
+      uri: `${space}/${did}/${ENTRY_COLLECTION}/${payload.rkey}`,
+      cid: "bafytest",
+    });
+  });
+  const id = `${space}/${did}/${ENTRY_COLLECTION}/existing`;
+  const saved = await (
+    await openJournal(session)
+  ).saveEntry({ id, title: "", body: "", createdAt: "2026-12-04T12:00:00Z" });
+  expect(saved).toMatchObject({ id, title: "Untitled Entry", body: "" });
+  expect(payload.record?.body).toBe("\n");
+});

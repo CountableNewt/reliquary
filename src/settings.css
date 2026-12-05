@@ -64,6 +64,9 @@
 }
 
 .settings-appearance [data-slot="native-select"] {
+  color: var(--ink);
+  background: var(--paper);
+  border-color: var(--line);
   width: 100%;
   height: auto;
   min-height: 2.75rem;

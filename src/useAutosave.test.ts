@@ -97,3 +97,30 @@ it("does not create empty new entries and preserves an opened entry's creation t
   });
   expect(save).toHaveBeenCalledWith({ ...existing, title: "Updated" });
 });
+
+it("adopts the saved identity without losing a cleared or edited in-flight draft", async () => {
+  let finish!: (entry: Entry) => void;
+  const save = vi
+    .fn()
+    .mockImplementationOnce(
+      (entry: Entry) =>
+        new Promise<Entry>((resolve) => {
+          finish = () => resolve({ ...entry, id: "canonical" });
+        }),
+    )
+    .mockImplementation(async (entry: Entry) => entry);
+  const { result } = renderHook(() => useAutosave(save, vi.fn()));
+  act(() => result.current.change({ body: "First" }));
+  let pending!: Promise<boolean>;
+  act(() => {
+    pending = result.current.flush();
+  });
+  act(() => result.current.change({ body: "" }));
+  await act(async () => {
+    finish(save.mock.calls[0][0]);
+    await pending;
+  });
+  expect(save.mock.calls[1][0]).toMatchObject({ id: "canonical", body: "" });
+  expect(result.current.draft.body).toBe("");
+  expect(result.current.status).toBe("saved");
+});

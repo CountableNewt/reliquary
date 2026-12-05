@@ -159,7 +159,7 @@ export default function App() {
           <nav className="journal-nav" aria-label="Journal">
             <Button
               variant="ghost"
-              className="nav active"
+              className={settings ? "nav" : "nav active"}
               onClick={() => setSettings(false)}
             >
               ▤ <span>All Entries</span>
@@ -167,7 +167,7 @@ export default function App() {
             </Button>
             <Button
               variant="ghost"
-              className="nav settings"
+              className={settings ? "nav settings active" : "nav settings"}
               disabled={!journal || busy}
               onClick={() => setSettings(!settings)}
             >

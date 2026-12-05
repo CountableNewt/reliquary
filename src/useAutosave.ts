@@ -40,6 +40,9 @@ export function useAutosave(
         while (dirty()) {
           const snapshot = { ...current.current };
           const saved = await writer.current!(snapshot);
+          // Adopt the canonical identity without replacing text typed in flight.
+          current.current = { ...current.current, id: saved.id };
+          setDraft(current.current);
           acknowledged.current = content(snapshot);
           notify.current(saved);
         }

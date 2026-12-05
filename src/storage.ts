@@ -250,7 +250,7 @@ export async function openJournal(session: OAuthSession) {
         typeof input.body !== "string" ||
         input.title.length > 300 ||
         input.body.length > 100_000 ||
-        (!input.title.trim() && !input.body.trim()) ||
+        (!input.title.trim() && !input.body.trim() && isDraftKey) ||
         !timestamp(input.createdAt)
       )
         throw new Error("Add a title or body before saving your entry.");
