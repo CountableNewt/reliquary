@@ -29,3 +29,9 @@ The canonical package source is `07a37c86170970466fc78721579151530aa560c2`, revi
 Source `b817e4d` is READY at https://reliquary.at in deployment `dpl_8xUpeWkfMVoQNPSogNjm8BDW5BMj` (unique URL https://reliquary-lofsipvbi-sam-clemente-s-team.vercel.app). The sidebar shows the signed-in account's public avatar, display name and handle without blocking journal access. Credential-free public image fetches produce temporary local blob URLs; journal image restrictions and OAuth scopes remain unchanged.
 
 83 app tests, formatting, TypeScript and production build pass. Chrome verified the actual public photo and account details through an isolated in-memory journal, desktop/mobile/short-height layout and theme behavior. Production assets contain the profile component. No private journal content was used by verification.
+
+## Sidebar, block editing and darker theme release
+
+Source `51cc450` is READY at https://reliquary.at in deployment `dpl_J79egqzWjpADzFWWaeR2ZfoRbwwg` (unique URL https://reliquary-i9vh5ww08-sam-clemente-s-team.vercel.app). The heading/action precede tabs, the account card anchors the sidebar footer, and compact entry cards have8px gaps without long-text overflow. The shared block editor always renders; only the active block exposes Markdown, with no separate full-page Preview toggle. Dark canvas/paper are #181b16/#22261e.
+
+85 tests, formatting, TypeScript and production build pass. Isolated Chrome with synthetic entries verified sidebar order/height/scrolling,89.6px cards,8px gaps, one-active-block editing and autosave across desktop/mobile/short viewports. Live Chrome verified the darker theme, and production assets contain the new sidebar markup without the old global toggle. No live private journal data was used by verification.
