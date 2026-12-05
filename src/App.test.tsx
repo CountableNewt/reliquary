@@ -136,6 +136,28 @@ describe("journal workflow", () => {
     expect(screen.queryByLabelText("Your ATProto handle")).toBeNull();
     expect(screen.queryByLabelText("Entry Title")).toBeNull();
   });
+  it("puts the heading above navigation and the profile after the entries", async () => {
+    render(<App />);
+    await screen.findByLabelText("Entry Title");
+    const heading = screen.getByRole("heading", {
+      name: "Your Journal",
+    });
+    const navigation = screen.getByRole("navigation", {
+      name: "Journal",
+    });
+    const profile = screen.getByLabelText("Signed-in Account");
+    expect(
+      heading.compareDocumentPosition(navigation) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(
+      navigation.compareDocumentPosition(profile) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(profile.closest(".sidebar-footer")?.parentElement?.className).toBe(
+      "journal-sidebar",
+    );
+  });
   it("autosaves while leaving the composer editable, then flushes before a new entry", async () => {
     render(<App />);
     const title = await screen.findByLabelText("Entry Title");

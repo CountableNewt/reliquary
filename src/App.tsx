@@ -1,11 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import {
-  MarkdownBlockEditor,
-  BlockDocumentRenderer,
-  importMarkdownDocument,
-} from "@stygian/markdown-editor";
+import { MarkdownBlockEditor } from "@stygian/markdown-editor";
 import { Button } from "./components/ui/button";
 import { Input } from "./components/ui/input";
 import { Alert, AlertDescription } from "./components/ui/alert";
@@ -45,7 +41,6 @@ export default function App() {
     );
   });
   const { title, body, createdAt } = autosave.draft;
-  const [preview, setPreview] = useState(false);
   const [settings, setSettings] = useState(false);
   const { theme, setTheme } = useTheme();
   useEffect(() => {
@@ -97,7 +92,6 @@ export default function App() {
     try {
       if (!(await autosave.flush())) return;
       autosave.open(entry);
-      setPreview(false);
       setSettings(false);
     } finally {
       setBusy(false);
@@ -145,6 +139,12 @@ export default function App() {
           >
             Reliquary<span>Keep a little of today.</span>
           </a>
+          <header className="journal-heading">
+            <h1>Your Journal</h1>
+            <Button size="lg" onClick={() => switchEntry()} disabled={busy}>
+              + New Entry
+            </Button>
+          </header>
           <nav className="journal-nav" aria-label="Journal">
             <Button
               variant="ghost"
@@ -164,18 +164,7 @@ export default function App() {
             </Button>
           </nav>
         </div>
-        <ProfileCard
-          profile={account.profile}
-          avatar={account.avatar}
-          loading={account.loading}
-        />
         <section className="entry-list">
-          <header>
-            <h1>Your Journal</h1>
-            <Button size="lg" onClick={() => switchEntry()} disabled={busy}>
-              + New Entry
-            </Button>
-          </header>
           <p className="list-caption">A little room to remember.</p>
           {entries.length ? (
             <ol>
@@ -212,11 +201,18 @@ export default function App() {
             </Empty>
           )}
         </section>
-        <div className="privacy">
-          <small>
-            Only you and your authorized apps can access your personal space.
-            Your Account Provider hosts the data.
-          </small>
+        <div className="sidebar-footer">
+          <div className="privacy">
+            <small>
+              Only you and your authorized apps can access your personal space.
+              Your Account Provider hosts the data.
+            </small>
+          </div>
+          <ProfileCard
+            profile={account.profile}
+            avatar={account.avatar}
+            loading={account.loading}
+          />
         </div>
       </aside>
       <main className="paper">
@@ -271,25 +267,12 @@ export default function App() {
                 maxLength={300}
                 onChange={(e) => autosave.change({ title: e.target.value })}
               />
-              <div className="toolbar">
-                <span>Markdown</span>
-                <Button variant="ghost" onClick={() => setPreview(!preview)}>
-                  {preview ? "Keep Writing" : "Preview"}
-                </Button>
-              </div>
               <div className="editor">
-                {preview ? (
-                  <BlockDocumentRenderer
-                    resolveImageURL={() => ""}
-                    document={importMarkdownDocument(body)}
-                  />
-                ) : (
-                  <MarkdownBlockEditor
-                    value={body}
-                    onChange={(body) => autosave.change({ body })}
-                    resolveImageURL={() => ""}
-                  />
-                )}
+                <MarkdownBlockEditor
+                  value={body}
+                  onChange={(body) => autosave.change({ body })}
+                  resolveImageURL={() => ""}
+                />
               </div>
               <footer>
                 <small role="status" aria-live="polite">

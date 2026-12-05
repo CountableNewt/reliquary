@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import App from "./App";
+import userEvent from "@testing-library/user-event";
 
 const mocks = vi.hoisted(() => ({
   listEntries: vi.fn(),
@@ -49,7 +50,7 @@ it("uses the real shared Markdown composer with shadcn controls to save an entry
   fireEvent.change(screen.getByRole("textbox", { name: "Markdown" }), {
     target: { value: "A **small** joy." },
   });
-  fireEvent.click(screen.getByRole("button", { name: "Preview" }));
+  fireEvent.blur(screen.getByRole("textbox", { name: "Markdown" }));
   expect(screen.getByText("small").tagName).toBe("STRONG");
   mocks.saveEntry.mockImplementation(async (input) => ({
     id: "one",
@@ -78,6 +79,51 @@ it("never renders a remote image from a stored journal entry", async () => {
   render(<App />);
   fireEvent.click(await screen.findByRole("button", { name: /No tracking/ }));
   await screen.findByDisplayValue("No tracking");
-  fireEvent.click(screen.getByRole("button", { name: "Preview" }));
   expect(document.querySelectorAll("img").length).toBe(0);
+});
+
+it("opens only the selected block as Markdown and keeps other blocks rendered", async () => {
+  mocks.saveEntry.mockImplementation(async (entry) => entry);
+  const user = userEvent.setup();
+  mocks.listEntries.mockResolvedValue([
+    {
+      id: "one",
+      title: "Two thoughts",
+      body: "A **small** joy.\n\nAnother *quiet* thought.",
+      createdAt: "2026-12-05T12:00:00Z",
+    },
+  ]);
+  render(<App />);
+  fireEvent.click(await screen.findByRole("button", { name: /Two thoughts/ }));
+  await screen.findByDisplayValue("Two thoughts");
+  expect(screen.queryByRole("button", { name: "Preview" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Keep Writing" })).toBeNull();
+  const rows = document.querySelectorAll('[data-testid="markdown-block-row"]');
+  await user.click(rows[0].querySelector('[data-block-content="preview"]')!);
+  expect(document.querySelectorAll("textarea")).toHaveLength(1);
+  expect(
+    (document.querySelector("textarea") as HTMLTextAreaElement).value,
+  ).toBe("A **small** joy.");
+  expect(rows[1].querySelector("em")?.textContent).toBe("quiet");
+  fireEvent.change(document.querySelector("textarea")!, {
+    target: { value: "A **small** joy, edited." },
+  });
+  await user.click(rows[1].querySelector('[data-block-content="preview"]')!);
+  expect(document.querySelectorAll("textarea")).toHaveLength(1);
+  expect(
+    (document.querySelector("textarea") as HTMLTextAreaElement).value,
+  ).toBe("Another *quiet* thought.");
+  expect(rows[0].querySelector("strong")?.textContent).toBe("small");
+  await user.click(screen.getByLabelText("Entry Title"));
+  expect(document.querySelectorAll("textarea")).toHaveLength(0);
+  await screen.findByText(
+    "Saved to your private Space.",
+    {},
+    { timeout: 2500 },
+  );
+  expect(mocks.saveEntry).toHaveBeenCalledWith(
+    expect.objectContaining({
+      body: "A **small** joy, edited.\n\nAnother *quiet* thought.",
+    }),
+  );
 });
