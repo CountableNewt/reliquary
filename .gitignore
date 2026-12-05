@@ -6,3 +6,7 @@ dist/
 .DS_Store
 
 .playwright-cli/
+.next/
+out/
+.vercel/
+public/oauth-client-metadata.json

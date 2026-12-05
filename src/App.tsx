@@ -1,9 +1,25 @@
+"use client";
+
 import { useEffect, useState } from "react";
 import {
   MarkdownBlockEditor,
   BlockDocumentRenderer,
   importMarkdownDocument,
 } from "@stygian/markdown-editor";
+import { Button } from "./components/ui/button";
+import { Input } from "./components/ui/input";
+import { Field, FieldGroup, FieldLabel } from "./components/ui/field";
+import { Alert, AlertDescription } from "./components/ui/alert";
+import {
+  NativeSelect,
+  NativeSelectOption,
+} from "./components/ui/native-select";
+import {
+  Empty,
+  EmptyHeader,
+  EmptyTitle,
+  EmptyDescription,
+} from "./components/ui/empty";
 import { authClient } from "./auth";
 import { openJournal, type Entry } from "./storage";
 
@@ -118,10 +134,14 @@ export default function App() {
         <a className="wordmark" href="/">
           Reliquary<span>keep a little of today.</span>
         </a>
-        <button className="nav active" onClick={() => setSettings(false)}>
+        <Button
+          variant="ghost"
+          className="nav active"
+          onClick={() => setSettings(false)}
+        >
           ▤ <span>All entries</span>
           <small>{entries.length}</small>
-        </button>
+        </Button>
         <div className="privacy">
           <span aria-hidden>♧</span>
           <p>
@@ -132,27 +152,29 @@ export default function App() {
             Your PDS hosts the data.
           </small>
         </div>
-        <button
+        <Button
+          variant="ghost"
           className="nav settings"
           disabled={!journal || busy}
           onClick={() => setSettings(!settings)}
         >
           Settings
-        </button>
+        </Button>
       </aside>
       <section className="entry-list">
         <header>
           <h1>Your journal</h1>
-          <button className="primary" onClick={newEntry} disabled={busy}>
+          <Button size="lg" onClick={newEntry} disabled={busy}>
             + New entry
-          </button>
+          </Button>
         </header>
         <p className="list-caption">A little room to remember.</p>
         {entries.length ? (
           <ol>
             {entries.map((entry) => (
               <li key={entry.id}>
-                <button
+                <Button
+                  variant="ghost"
                   className={
                     selected?.id === entry.id ? "entry chosen" : "entry"
                   }
@@ -163,35 +185,38 @@ export default function App() {
                     {date(entry.createdAt)}
                   </time>
                   <p>{entry.body.replace(/[#*_>`\[\]]/g, "").slice(0, 95)}</p>
-                </button>
+                </Button>
               </li>
             ))}
           </ol>
         ) : (
-          <div className="empty">
-            <span>❧</span>
-            <h2>Your story belongs here.</h2>
-            <p>
-              {journal
-                ? "Begin with a thought, a small joy, or simply how today felt."
-                : "Sign in to open your private journal. Your entries will appear here."}
-            </p>
-          </div>
+          <Empty className="empty">
+            <EmptyHeader>
+              <span>❧</span>
+              <EmptyTitle>Your story belongs here.</EmptyTitle>
+              <EmptyDescription>
+                {journal
+                  ? "Begin with a thought, a small joy, or simply how today felt."
+                  : "Sign in to open your private journal. Your entries will appear here."}
+              </EmptyDescription>
+            </EmptyHeader>
+          </Empty>
         )}
       </section>
       <main className="paper">
         {error && (
-          <div role="alert" className="error">
-            {error}
-          </div>
+          <Alert variant="destructive" className="error">
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
         )}
         {settings ? (
           <>
             <h2>Make yourself at home</h2>
             <p>Your preferences stay in your private space, too.</p>
-            <label className="theme">
-              Appearance
-              <select
+            <Field className="theme">
+              <FieldLabel htmlFor="appearance">Appearance</FieldLabel>
+              <NativeSelect
+                id="appearance"
                 value={theme}
                 disabled={!journal || busy}
                 onChange={async (e) => {
@@ -207,12 +232,14 @@ export default function App() {
                   }
                 }}
               >
-                <option value="light">Warm paper</option>
-                <option value="dark">Evening</option>
-              </select>
-            </label>
-            <button
-              className="secondary"
+                <NativeSelectOption value="light">
+                  Warm paper
+                </NativeSelectOption>
+                <NativeSelectOption value="dark">Evening</NativeSelectOption>
+              </NativeSelect>
+            </Field>
+            <Button
+              variant="outline"
               onClick={async () => {
                 if (
                   (title || body) &&
@@ -226,7 +253,7 @@ export default function App() {
               }}
             >
               Sign out
-            </button>
+            </Button>
           </>
         ) : !journal ? (
           <div className="welcome">
@@ -256,19 +283,23 @@ export default function App() {
                 }
               }}
             >
-              <label htmlFor="handle">Your ATProto handle</label>
-              <input
-                id="handle"
-                placeholder="you.bsky.social"
-                value={handle}
-                onChange={(e) => setHandle(e.target.value)}
-                required
-                autoCapitalize="none"
-                autoCorrect="off"
-              />
-              <button className="primary" disabled={busy}>
+              <FieldGroup>
+                <Field>
+                  <FieldLabel htmlFor="handle">Your ATProto handle</FieldLabel>
+                  <Input
+                    id="handle"
+                    placeholder="you.bsky.social"
+                    value={handle}
+                    onChange={(e) => setHandle(e.target.value)}
+                    required
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                  />
+                </Field>
+              </FieldGroup>
+              <Button type="submit" size="lg" disabled={busy}>
                 {busy ? "Opening your journal…" : "Open my journal"}
-              </button>
+              </Button>
             </form>
             <small>
               Stored in an owner-only ATProto Space.
@@ -288,6 +319,7 @@ export default function App() {
               <>
                 <h2 className="entry-title">{selected.title}</h2>
                 <BlockDocumentRenderer
+                  resolveImageURL={() => ""}
                   document={importMarkdownDocument(selected.body)}
                 />
               </>
@@ -297,7 +329,7 @@ export default function App() {
                 disabled={busy}
                 inert={busy}
               >
-                <input
+                <Input
                   className="title"
                   aria-label="Entry title"
                   placeholder="Give today a title…"
@@ -307,28 +339,33 @@ export default function App() {
                 />
                 <div className="toolbar">
                   <span>Markdown</span>
-                  <button onClick={() => setPreview(!preview)}>
+                  <Button variant="ghost" onClick={() => setPreview(!preview)}>
                     {preview ? "Keep writing" : "Preview"}
-                  </button>
+                  </Button>
                 </div>
                 <div className="editor">
                   {preview ? (
                     <BlockDocumentRenderer
+                      resolveImageURL={() => ""}
                       document={importMarkdownDocument(body)}
                     />
                   ) : (
-                    <MarkdownBlockEditor value={body} onChange={setBody} />
+                    <MarkdownBlockEditor
+                      value={body}
+                      onChange={setBody}
+                      resolveImageURL={() => ""}
+                    />
                   )}
                 </div>
                 <footer>
                   <small>Your words stay in this tab until saved.</small>
-                  <button
-                    className="primary"
+                  <Button
+                    size="lg"
                     disabled={busy || !title.trim() || !body.trim()}
                     onClick={save}
                   >
                     {busy ? "Saving…" : "Save entry"}
-                  </button>
+                  </Button>
                 </footer>
               </fieldset>
             )}

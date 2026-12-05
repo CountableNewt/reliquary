@@ -1,6 +1,6 @@
 # Reliquary
 
-A quiet, private journal powered by ATProto personal Spaces. React + TypeScript + Vite, with the existing `@stygian/markdown-editor` composer vendored with provenance.
+A quiet, private journal powered by ATProto personal Spaces. Next.js App Router + TypeScript + shadcn/ui + Tailwind CSS 4, with the existing `@stygian/markdown-editor` composer vendored with provenance. Next exports static frontend assets and the browser talks directly to the PDS. No application backend is needed; any future backend must use Go functions in a container.
 
 ## Run
 
@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-Open http://127.0.0.1:5173 in Chrome. Use the numeric loopback address for OAuth. Sign in with an ATProto handle; no account password is collected by Reliquary.
+Open http://127.0.0.1:3000 in Chrome. Use the numeric loopback address for OAuth. Sign in with an ATProto handle; no account password is collected by Reliquary.
 
 ```sh
 npm test
@@ -32,7 +32,11 @@ Spaces protect against public access; **they are not end-to-end encrypted**. The
 
 Follow [the Lexicon and OAuth setup](lexicons/README.md): publish the three schemas under the owned namespace, serve real origin-specific OAuth metadata, verify PDS support, complete OAuth, and independently test unauthorized reads. No deployment or schema publication has been performed. Never publish journal content while publishing schemas.
 
-For production, serve the CSP in `index.html` as an HTTP header too, add `frame-ancestors 'none'`, and disable caching for the app document. Host `/oauth-client-metadata.json` with the exact scope in `src/auth.ts`, HTTPS origin and redirect `/`, `application_type: web`, `grant_types: [authorization_code, refresh_token]`, `response_types: [code]`, `token_endpoint_auth_method: none`, and `dpop_bound_access_tokens: true`.
+`next.config.ts` uses `output: "export"`; `npm run build` creates `out/`. `vercel.json` serves that static output and applies CSP, no-referrer and framing protections. There are no API routes, Server Actions, middleware, journal proxies or deployed Node/Go backend processes. Next and Node are build/development tools only. Any future backend must be Go functions packaged in a container for Vercel.
+
+Set `RELIQUARY_ORIGIN` to the exact public HTTPS origin at build time, or let Vercel supply its deployment-specific `VERCEL_URL`. `scripts/oauth-metadata.mjs` generates `/oauth-client-metadata.json` into `public/` before Next exports it. This contains only public app registration, never journal content or user preferences. With neither variable, local builds omit that file; loopback OAuth still works. Set the origin separately per environment so preview metadata matches its own URL. No real deployment origin has been configured here.
+
+The original shared Markdown composer remains intact, with shadcn Button, Input, Field, NativeSelect, Alert and Empty components. Warm paper and evening themes map to semantic Tailwind tokens. The Markdown image resolver returns an empty URL so remote images remain blocked even during local development; hosting CSP adds another layer.
 
 ## Verification and limitations
 
