@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Trash2 } from "lucide-react";
 import { MarkdownBlockEditor } from "@stygian/markdown-editor";
 import { Button } from "./components/ui/button";
-import { Input } from "./components/ui/input";
+import { EntryTitle } from "./EntryTitle";
 import { Alert, AlertDescription } from "./components/ui/alert";
 import {
   Empty,
@@ -395,13 +395,9 @@ export default function App() {
               </time>
             </div>
             <fieldset className="composer-fields" disabled={busy} inert={busy}>
-              <Input
-                className="title"
-                aria-label="Entry Title"
-                placeholder="Give Today a Title…"
+              <EntryTitle
                 value={title}
-                maxLength={300}
-                onChange={(e) => autosave.change({ title: e.target.value })}
+                onChange={(title) => autosave.change({ title })}
               />
               <div className="editor">
                 <MarkdownBlockEditor

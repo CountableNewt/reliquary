@@ -927,6 +927,10 @@ body * {
   align-self: center;
 }
 .composer-fields .title {
+  resize: none;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
   margin-bottom: 8px;
   height: auto;
   min-height: 2.5rem;

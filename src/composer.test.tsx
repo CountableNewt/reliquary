@@ -98,22 +98,22 @@ it("opens only the selected block as Markdown and keeps other blocks rendered", 
   expect(screen.queryByRole("button", { name: "Keep Writing" })).toBeNull();
   const rows = document.querySelectorAll('[data-testid="markdown-block-row"]');
   await user.click(rows[0].querySelector('[data-block-content="preview"]')!);
-  expect(document.querySelectorAll("textarea")).toHaveLength(1);
+  expect(document.querySelectorAll(".editor textarea")).toHaveLength(1);
   expect(
-    (document.querySelector("textarea") as HTMLTextAreaElement).value,
+    (document.querySelector(".editor textarea") as HTMLTextAreaElement).value,
   ).toBe("A **small** joy.");
   expect(rows[1].querySelector("em")?.textContent).toBe("quiet");
-  fireEvent.change(document.querySelector("textarea")!, {
+  fireEvent.change(document.querySelector(".editor textarea")!, {
     target: { value: "A **small** joy, edited." },
   });
   await user.click(rows[1].querySelector('[data-block-content="preview"]')!);
-  expect(document.querySelectorAll("textarea")).toHaveLength(1);
+  expect(document.querySelectorAll(".editor textarea")).toHaveLength(1);
   expect(
-    (document.querySelector("textarea") as HTMLTextAreaElement).value,
+    (document.querySelector(".editor textarea") as HTMLTextAreaElement).value,
   ).toBe("Another *quiet* thought.");
   expect(rows[0].querySelector("strong")?.textContent).toBe("small");
   await user.click(screen.getByLabelText("Entry Title"));
-  expect(document.querySelectorAll("textarea")).toHaveLength(0);
+  expect(document.querySelectorAll(".editor textarea")).toHaveLength(0);
   await screen.findByText(
     "Saved to your private Space.",
     {},
