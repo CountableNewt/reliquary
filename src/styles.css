@@ -321,7 +321,7 @@ form input {
 }
 .editor {
   flex: 1;
-  padding: 24px 0;
+  padding: 0 0 24px;
   min-height: 340px;
 }
 .editor textarea {
@@ -920,6 +920,7 @@ body * {
   align-self: center;
 }
 .composer-fields .title {
+  margin-bottom: 8px;
   height: auto;
   min-height: 2.5rem;
   font: var(--type-heading)/1.25 var(--font-site);
