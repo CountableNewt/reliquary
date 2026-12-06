@@ -55,3 +55,7 @@ Account inputs use [typeahead.waow.tech](https://typeahead.waow.tech/llms.txt) f
 The signed-in sidebar profile card loads public identity metadata independently from journal access. It shows the account photo, display name and handle, with initials when the photo is missing or fails. Photos use a CORS-compatible public PDS blob URL where available and are fetched without credentials or referrers, limited to 2MiB raster images, displayed through a temporary blob URL and revoked on account changes/unmount. The journal's remote-image resolver and hosting image CSP remain unchanged. Profile service failures never block the composer.
 
 The sidebar groups New Entry, All Entries and Settings in one rail. Compact entries have standalone straight separators; the account card stays at the bottom. A draggable divider and arrow/Home/End keys resize it from 320–560px on desktop. Width preferences save in the private Space and restore on reload. The composer uses the shared editor's per-block editing: inactive blocks remain rendered, only the selected block exposes Markdown, and blur restores its preview. There is no page-wide Preview mode. Dark mode uses a deeper canvas and paper palette.
+
+## License
+
+MIT © [Sam Clemente](https://samclemente.me) — see [LICENSE](LICENSE).
