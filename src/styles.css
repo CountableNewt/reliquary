@@ -227,9 +227,8 @@ ol {
 }
 .entry strong {
   display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
   font: var(--type-body)/1.4 var(--font-site);
 }
 .entry time {
