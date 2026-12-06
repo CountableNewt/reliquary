@@ -1014,3 +1014,26 @@ body * {
 .entry-row .entry-delete {
   background: transparent;
 }
+
+/* Keep block controls quiet until their block is being used. */
+.paper [data-testid="markdown-block-drag-handle"] {
+  opacity: 0;
+  pointer-events: none;
+}
+.paper
+  [data-testid="markdown-block-row"]:has([data-block-content="active"])
+  [data-testid="markdown-block-drag-handle"],
+.paper
+  [data-testid="markdown-block-row"]:focus-within
+  [data-testid="markdown-block-drag-handle"] {
+  opacity: 1;
+  pointer-events: auto;
+}
+@media (hover: hover) {
+  .paper
+    [data-testid="markdown-block-row"]:hover
+    [data-testid="markdown-block-drag-handle"] {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
