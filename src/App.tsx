@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { Trash2 } from "lucide-react";
+import { Menu, Trash2, X } from "lucide-react";
 import { MarkdownBlockEditor } from "@stygian/markdown-editor";
 import { Button } from "./components/ui/button";
 import { EntryTitle } from "./EntryTitle";
@@ -33,6 +33,19 @@ const entryMonth = (entry: Entry) => {
   const value = new Date(entry.entryDate ?? entry.createdAt);
   return `${value.getFullYear()}-${value.getMonth()}`;
 };
+const NARROW_QUERY = "(max-width: 900px)";
+function useNarrowViewport() {
+  const [narrow, setNarrow] = useState(false);
+  useEffect(() => {
+    if (typeof window.matchMedia !== "function") return;
+    const query = window.matchMedia(NARROW_QUERY);
+    const update = () => setNarrow(query.matches);
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
+  return narrow;
+}
 const monthLabel = (entry: Entry) =>
   new Date(entry.entryDate ?? entry.createdAt).toLocaleDateString(undefined, {
     month: "long",
@@ -63,6 +76,31 @@ export default function App() {
   const { title, body, createdAt, entryDate } = autosave.draft;
   const [settings, setSettings] = useState(false);
   const { theme, setTheme } = useTheme();
+  const narrow = useNarrowViewport();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const sidebar = useRef<HTMLElement>(null);
+  const drawerOpen = narrow && menuOpen;
+  function closeMenu() {
+    setMenuOpen(false);
+  }
+  useEffect(() => {
+    if (!narrow) setMenuOpen(false);
+  }, [narrow]);
+  useEffect(() => {
+    if (!drawerOpen) return;
+    const panel = sidebar.current;
+    panel
+      ?.querySelector<HTMLElement>(".drawer-close, button:not(:disabled), a")
+      ?.focus();
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setMenuOpen(false);
+      menuButton.current?.focus();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [drawerOpen]);
   useEffect(() => {
     let active = true;
     void (async () => {
@@ -110,6 +148,7 @@ export default function App() {
         entry.id.endsWith(`/${autosave.draft.id}`))
     ) {
       setSettings(false);
+      closeMenu();
       return;
     }
     setBusy(true);
@@ -117,6 +156,7 @@ export default function App() {
       if (!(await autosave.flush())) return;
       autosave.open(entry);
       setSettings(false);
+      closeMenu();
     } finally {
       setBusy(false);
     }
@@ -209,13 +249,57 @@ export default function App() {
   return (
     <div
       className="app"
+      data-menu-open={drawerOpen || undefined}
       style={
         sidebarWidth
           ? ({ "--sidebar-width": `${sidebarWidth}px` } as CSSProperties)
           : undefined
       }
     >
-      <aside className="journal-sidebar">
+      <header className="mobile-bar">
+        <Button
+          ref={menuButton}
+          type="button"
+          variant="ghost"
+          size="icon"
+          className="menu-toggle"
+          aria-label="Open Menu"
+          aria-expanded={drawerOpen}
+          aria-controls="journal-sidebar"
+          onClick={() => setMenuOpen(true)}
+        >
+          <Menu aria-hidden="true" size={22} />
+        </Button>
+        <span className="mobile-wordmark">Reliquary</span>
+      </header>
+      <div
+        className="sidebar-backdrop"
+        aria-hidden="true"
+        hidden={!drawerOpen}
+        onClick={closeMenu}
+      />
+      <aside
+        ref={sidebar}
+        id="journal-sidebar"
+        className="journal-sidebar"
+        aria-label="Journal Menu"
+        role={drawerOpen ? "dialog" : undefined}
+        aria-modal={drawerOpen || undefined}
+        inert={narrow && !menuOpen}
+      >
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          className="drawer-close"
+          aria-label="Close Menu"
+          onClick={() => {
+            closeMenu();
+            menuButton.current?.focus();
+          }}
+        >
+          <X aria-hidden="true" size={22} />
+        </Button>
         <div className="rail">
           <a
             className="wordmark"
@@ -238,7 +322,10 @@ export default function App() {
             <Button
               variant="ghost"
               className={settings ? "nav" : "nav active"}
-              onClick={() => setSettings(false)}
+              onClick={() => {
+                setSettings(false);
+                closeMenu();
+              }}
             >
               <span>All Entries</span>
             </Button>
@@ -246,7 +333,10 @@ export default function App() {
               variant="ghost"
               className={settings ? "nav settings active" : "nav settings"}
               disabled={!journal || busy}
-              onClick={() => setSettings(!settings)}
+              onClick={() => {
+                setSettings(!settings);
+                closeMenu();
+              }}
             >
               Settings
             </Button>

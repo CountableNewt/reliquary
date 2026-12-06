@@ -56,6 +56,7 @@ vi.mock("@stygian/markdown-editor", () => ({
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
 });
 beforeEach(() => {
   vi.resetAllMocks();
@@ -202,6 +203,52 @@ describe("journal workflow", () => {
     expect(profile.closest(".sidebar-footer")?.parentElement?.className).toBe(
       "journal-sidebar",
     );
+  });
+  it("turns the sidebar into a drawer that opens and closes on narrow screens", async () => {
+    vi.stubGlobal(
+      "matchMedia",
+      (query: string) =>
+        ({
+          matches: query === "(max-width: 900px)",
+          media: query,
+          addEventListener: vi.fn(),
+          removeEventListener: vi.fn(),
+        }) as unknown as MediaQueryList,
+    );
+    mocks.listEntries.mockResolvedValue([
+      {
+        id: "one",
+        title: "One",
+        body: "First",
+        createdAt: "2026-12-01T12:00:00Z",
+      },
+    ]);
+    const { container } = render(<App />);
+    await screen.findByLabelText("Entry Title");
+    const sidebar = container.querySelector<HTMLElement>("#journal-sidebar")!;
+    const toggle = screen.getByRole("button", { name: "Open Menu" });
+    await waitFor(() => expect(sidebar.hasAttribute("inert")).toBe(true));
+    expect(toggle.getAttribute("aria-expanded")).toBe("false");
+
+    fireEvent.click(toggle);
+    expect(sidebar.hasAttribute("inert")).toBe(false);
+    expect(toggle.getAttribute("aria-expanded")).toBe("true");
+    expect(screen.getByRole("dialog", { name: "Journal Menu" })).toBe(sidebar);
+
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(sidebar.hasAttribute("inert")).toBe(true);
+    expect(document.activeElement).toBe(toggle);
+
+    fireEvent.click(toggle);
+    fireEvent.click(screen.getByRole("button", { name: /^One/ }));
+    await waitFor(() => expect(sidebar.hasAttribute("inert")).toBe(true));
+    expect(
+      screen.getByLabelText<HTMLTextAreaElement>("Entry Title").value,
+    ).toBe("One");
+
+    fireEvent.click(toggle);
+    fireEvent.click(container.querySelector(".sidebar-backdrop")!);
+    expect(sidebar.hasAttribute("inert")).toBe(true);
   });
   it("autosaves while leaving the composer editable, then flushes before a new entry", async () => {
     render(<App />);

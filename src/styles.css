@@ -411,88 +411,117 @@ form input {
     margin: 18px 13px;
   }
 }
+/* Narrow screens: the sidebar becomes a drawer that slides over the page. */
+.mobile-bar,
+.drawer-close,
+.sidebar-backdrop {
+  display: none;
+}
 @media (max-width: 900px) {
   .app {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+  }
+  .mobile-bar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 8px;
+    padding: calc(8px + env(safe-area-inset-top)) 12px 8px
+      calc(8px + env(safe-area-inset-left));
+    background: var(--background);
+    border-bottom: 1px solid var(--line);
+  }
+  .menu-toggle[data-slot="button"],
+  .drawer-close[data-slot="button"] {
+    width: 44px;
+    height: 44px;
+    color: var(--ink);
+  }
+  .mobile-wordmark {
+    font: 1.375rem/1 var(--font-site);
   }
   .journal-sidebar {
-    position: static;
-    height: auto;
-    border-right: 0;
-    border-bottom: 1px solid var(--line);
-    overflow: visible;
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 50;
+    width: min(85vw, 360px);
+    height: 100dvh;
+    background: var(--background);
+    border-right: 1px solid var(--line);
+    box-shadow: 0 0 32px #302d1e30;
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+    transform: translateX(-100%);
+    visibility: hidden;
+    transition:
+      transform 0.24s ease,
+      visibility 0s linear 0.24s;
+  }
+  .app[data-menu-open] .journal-sidebar {
+    transform: none;
+    visibility: visible;
+    transition: transform 0.24s ease;
+  }
+  .drawer-close[data-slot="button"] {
+    display: inline-flex;
+    position: absolute;
+    top: calc(12px + env(safe-area-inset-top));
+    right: 8px;
+    z-index: 1;
+  }
+  .sidebar-backdrop:not([hidden]) {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    background: #1d1a1259;
+  }
+  html:has(.app[data-menu-open]) {
+    overflow: hidden;
   }
   .rail {
-    padding: 22px 24px;
-    flex-direction: column;
-    align-items: stretch;
-    border-right: 0;
-    border-bottom: 1px solid var(--line);
-    gap: 16px;
+    padding: 20px 20px 12px;
   }
   .wordmark {
-    font-size: var(--type-heading);
-  }
-  .wordmark span,
-  .privacy {
-    display: none;
-  }
-  .settings {
-    margin: 0 0 0 auto;
-    padding: 8px;
+    padding-right: 48px;
   }
   .entry-list {
-    flex: initial;
-    border: 0;
-    overflow: visible;
-    padding: 16px 24px 12px;
+    padding: 0 20px 12px;
   }
-  .sidebar-footer {
-    margin-top: 0;
-  }
-  header {
-    flex-direction: row;
-    align-items: center;
-  }
-  .list-caption {
-    margin: 0 0 12px;
+  .privacy {
+    margin: 8px 20px 12px;
   }
   .empty {
-    margin: 22px 0;
-  }
-  .empty > span,
-  .empty h2 {
-    display: none;
-  }
-  .empty p {
-    font-size: var(--type-body);
-  }
-  .entry-list > ol {
-    max-height: 220px;
-    overflow: auto;
-  }
-  .entry {
-    padding: 10px 12px;
-  }
-  .entry strong {
-    font-size: var(--type-body);
+    margin: 32px 0;
   }
 
   .paper {
-    min-height: 65dvh;
-    margin: 16px;
-    padding: 28px 22px;
+    min-height: 0;
+    margin: 12px;
+    padding: 24px 18px 18px;
   }
-  .title,
-  .entry-title {
-    font-size: var(--type-heading);
+  .paper-top {
+    margin-bottom: 24px;
   }
   .paper footer {
     align-items: end;
   }
   .paper footer small {
-    max-width: 150px;
     line-height: 1.5;
+  }
+}
+@media (max-width: 900px) and (prefers-reduced-motion: no-preference) {
+  .app[data-menu-open] .sidebar-backdrop {
+    animation: backdrop-in 0.24s ease;
+  }
+}
+@keyframes backdrop-in {
+  from {
+    opacity: 0;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -572,12 +601,6 @@ form input {
 .theme[data-slot="field"] {
   flex-direction: row;
   align-items: center;
-}
-@media (max-width: 900px) {
-  .empty [data-slot="empty-title"],
-  .empty [data-slot="empty-header"] > span {
-    display: none;
-  }
 }
 
 /* Public pages share the journal's paper, ink and moss palette, without app chrome. */
