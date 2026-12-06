@@ -80,6 +80,47 @@ beforeEach(() => {
   mocks.getPreferences.mockResolvedValue({ theme: "light" });
 });
 describe("journal workflow", () => {
+  it("groups entries by their assigned month and year without repeating headers", async () => {
+    mocks.listEntries.mockResolvedValue([
+      {
+        id: "one",
+        title: "One",
+        body: "First",
+        createdAt: "2026-12-15T12:00:00Z",
+      },
+      {
+        id: "two",
+        title: "Two",
+        body: "Second",
+        createdAt: "2026-12-10T12:00:00Z",
+      },
+      {
+        id: "three",
+        title: "Three",
+        body: "Backdated",
+        createdAt: "2026-12-05T12:00:00Z",
+        entryDate: "2026-11-12T12:00:00Z",
+      },
+      {
+        id: "four",
+        title: "Four",
+        body: "Older",
+        createdAt: "2025-12-10T12:00:00Z",
+      },
+    ]);
+    const { container } = render(<App />);
+    await screen.findByRole("heading", { name: "December 2026" });
+    expect(
+      [...container.querySelectorAll(".entry-month")].map(
+        (el) => el.textContent,
+      ),
+    ).toEqual(["December 2026", "November 2026", "December 2025"]);
+    expect(container.querySelectorAll(".entry-separator")).toHaveLength(1);
+    expect(
+      screen.getByRole("button", { name: "Delete Entry: Three" }),
+    ).toBeTruthy();
+  });
+
   it("applies a saved private preference over the system theme", async () => {
     vi.stubGlobal(
       "matchMedia",

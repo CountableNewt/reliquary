@@ -205,6 +205,14 @@ ol {
 .entry-list > ol > li {
   min-width: 0;
 }
+.entry-month {
+  margin: 16px 12px 8px;
+  color: var(--muted);
+  font: var(--type-caption)/1.5 var(--font-site);
+}
+.entry-list > ol > li:first-child .entry-month {
+  margin-top: 0;
+}
 .entry {
   width: 100%;
   text-align: left;

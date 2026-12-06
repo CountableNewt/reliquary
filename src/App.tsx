@@ -29,6 +29,16 @@ const date = (value: string) =>
     dateStyle: "medium",
     timeStyle: "short",
   });
+const entryMonth = (entry: Entry) => {
+  const value = new Date(entry.entryDate ?? entry.createdAt);
+  return `${value.getFullYear()}-${value.getMonth()}`;
+};
+const monthLabel = (entry: Entry) =>
+  new Date(entry.entryDate ?? entry.createdAt).toLocaleDateString(undefined, {
+    month: "long",
+    year: "numeric",
+  });
+
 export default function App() {
   const [journal, setJournal] = useState<Journal>();
   const [accountDid, setAccountDid] = useState<string>();
@@ -250,6 +260,10 @@ export default function App() {
             <ol>
               {entries.map((entry, index) => (
                 <li key={entry.id}>
+                  {(index === 0 ||
+                    entryMonth(entry) !== entryMonth(entries[index - 1])) && (
+                    <h2 className="entry-month">{monthLabel(entry)}</h2>
+                  )}
                   <div
                     className={
                       autosave.draft.id === entry.id ||
@@ -287,9 +301,10 @@ export default function App() {
                       <Trash2 aria-hidden="true" size={16} />
                     </Button>
                   </div>
-                  {index < entries.length - 1 && (
-                    <div className="entry-separator" aria-hidden="true" />
-                  )}
+                  {index < entries.length - 1 &&
+                    entryMonth(entry) === entryMonth(entries[index + 1]) && (
+                      <div className="entry-separator" aria-hidden="true" />
+                    )}
                 </li>
               ))}
             </ol>
