@@ -1,38 +1,63 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#554128" />
-      <stop offset="100%" stop-color="#3c2d1a" />
+    <radialGradient id="bg" cx="50%" cy="42%" r="62%">
+      <stop offset="0%" stop-color="#5d472c" />
+      <stop offset="68%" stop-color="#48361f" />
+      <stop offset="100%" stop-color="#362716" />
+    </radialGradient>
+    <linearGradient id="arch" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fbf8f1" />
+      <stop offset="100%" stop-color="#f2ecdf" />
     </linearGradient>
   </defs>
+  <!-- Full-bleed walnut ground for clean circular or squircle platform crops -->
   <rect x="0" y="0" width="64" height="64" fill="url(#bg)" />
+  <!-- Medallion hairline inset safely inside circular avatar crops -->
+  <circle
+    cx="32"
+    cy="32"
+    r="27.8"
+    fill="none"
+    stroke="#ded8cb"
+    stroke-opacity="0.22"
+    stroke-width="0.9"
+  />
+  <!-- Optically centered parchment keepsake arch -->
   <path
-    d="M15.5 51V28.5A16.5 16.5 0 0 1 48.5 28.5V51Q48.5 53 46.5 53H17.5Q15.5 53 15.5 51Z"
-    fill="#f7f3eb"
+    d="M18 46.5V27.5A14 14 0 0 1 46 27.5V46.5Q46 48.8 43.7 48.8H20.3Q18 48.8 18 46.5Z"
+    fill="url(#arch)"
   />
   <path
-    d="M32 20C25 26.8 24.5 36 32 43.2C39.5 36 39 26.8 32 20Z"
+    d="M19.5 45.8V27.5A12.5 12.5 0 0 1 44.5 27.5V45.8Q44.5 47.3 43 47.3H21Q19.5 47.3 19.5 45.8Z"
+    fill="none"
+    stroke="#ded8cb"
+    stroke-opacity="0.7"
+    stroke-width="0.55"
+  />
+  <!-- Pressed moss botanical sprig -->
+  <path
+    d="M32 21.6C26.2 27.4 25.8 35.3 32 41.4C38.2 35.3 37.8 27.4 32 21.6Z"
     fill="#586439"
   />
   <path
-    d="M31.2 44.2C25 44.2 21.5 40.6 21 35.8C26.2 36.5 29.8 39.6 31.2 44.2Z"
+    d="M31.3 42.3C26.1 42.3 23.1 39.2 22.7 35.1C27.1 35.7 30.1 38.4 31.3 42.3Z"
     fill="#6d7b49"
   />
   <path
-    d="M32.8 44.2C39 44.2 42.5 40.6 43 35.8C37.8 36.5 34.2 39.6 32.8 44.2Z"
+    d="M32.7 42.3C37.9 42.3 40.9 39.2 41.3 35.1C36.9 35.7 33.9 38.4 32.7 42.3Z"
     fill="#6d7b49"
   />
   <path
-    d="M32 49V43.2"
+    d="M32 45.8V41.4"
     stroke="#586439"
-    stroke-width="2.5"
+    stroke-width="2.1"
     stroke-linecap="round"
   />
   <path
-    d="M32 42.5V28.5"
+    d="M32 40.8V28.8"
     stroke="#f7f3eb"
-    stroke-width="1.8"
+    stroke-width="1.5"
     stroke-linecap="round"
   />
-  <circle cx="32" cy="16.5" r="2" fill="#939b71" />
+  <circle cx="32" cy="18.1" r="1.75" fill="#939b71" />
 </svg>
