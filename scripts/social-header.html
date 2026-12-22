@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Reliquary Social Media Header</title>
+    <!-- Source for docs/social-header.png (1500x500, 3:1 for Bluesky / X). Serve the repository over HTTP, render at 1500x500 in Chrome after document.fonts.ready, then export a PNG screenshot. -->
+    <style>
+      @font-face {
+        font-family: Geist;
+        src: url(../node_modules/geist/dist/fonts/geist-serif/GeistSerif-Regular.woff2);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        width: 1500px;
+        height: 500px;
+        overflow: hidden;
+      }
+      body {
+        position: relative;
+        background: radial-gradient(
+          1040px 560px at 34% 38%,
+          #fbf8f1 0%,
+          #f7f3eb 58%,
+          #efe9dc 100%
+        );
+        color: #493720;
+        font-family: Geist, serif;
+        letter-spacing: 0;
+        -webkit-font-smoothing: antialiased;
+      }
+      .frame {
+        position: absolute;
+        inset: 22px;
+        border: 1px solid #ded8cb;
+        border-radius: 20px;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 364px;
+        overflow: hidden;
+        background: rgba(251, 248, 241, 0.45);
+      }
+      .editorial {
+        padding: 46px 56px 42px 62px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+      .top-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+      }
+      .brand-name {
+        font-size: 32px;
+        line-height: 1;
+        color: #493720;
+      }
+      .domain {
+        font-size: 21px;
+        line-height: 1;
+        color: #847a65;
+      }
+      .copy {
+        margin: 44px 0 auto;
+      }
+      h1 {
+        font-size: 74px;
+        font-weight: 400;
+        line-height: 1.08;
+        margin: 0 0 18px;
+        color: #493720;
+      }
+      .subtitle {
+        font-size: 24px;
+        line-height: 1.48;
+        margin: 0;
+        color: #847a65;
+      }
+      /* Keep bottom-left clear for circular profile avatars (Bluesky / X). */
+      .meta {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 12px;
+        font-size: 20px;
+        line-height: 1;
+        color: #586439;
+      }
+      .meta-rule {
+        flex: 1;
+        max-width: 340px;
+        height: 1px;
+        background: linear-gradient(90deg, transparent 0%, #ded8cb 38%);
+        margin-right: 10px;
+      }
+      .meta-sep {
+        width: 4px;
+        height: 4px;
+        border-radius: 999px;
+        background: #b9b19f;
+      }
+      .meta-sub {
+        color: #847a65;
+      }
+      .plaque-wrap {
+        padding: 18px 18px 18px 0;
+        display: flex;
+      }
+      .plaque {
+        position: relative;
+        flex: 1;
+        border-radius: 15px;
+        background: linear-gradient(180deg, #564228 0%, #3b2c19 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow:
+          inset 0 1px 0 rgba(251, 248, 241, 0.12),
+          0 12px 30px rgba(73, 55, 32, 0.08);
+      }
+      .plaque::before {
+        content: "";
+        position: absolute;
+        inset: 14px;
+        border: 1px solid rgba(222, 216, 203, 0.18);
+        border-radius: 9px;
+        pointer-events: none;
+      }
+      .plaque-emblem {
+        width: 230px;
+        height: 285px;
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="frame">
+      <div class="editorial">
+        <div class="top-bar">
+          <span class="brand-name">Reliquary</span>
+          <span class="domain">reliquary.at</span>
+        </div>
+
+        <div class="copy">
+          <h1>Keep a Little of Today.</h1>
+          <p class="subtitle">
+            A quiet place for your thoughts, reflections, and everyday moments.
+          </p>
+        </div>
+
+        <div class="meta">
+          <span class="meta-rule" aria-hidden="true"></span>
+          <span>Your Private Journal</span>
+          <span class="meta-sep" aria-hidden="true"></span>
+          <span class="meta-sub">ATProto Spaces</span>
+        </div>
+      </div>
+
+      <div class="plaque-wrap">
+        <div class="plaque">
+          <svg
+            class="plaque-emblem"
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 268 332"
+            aria-hidden="true"
+          >
+            <defs>
+              <linearGradient id="sh-arch-fill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#fbf8f1" />
+                <stop offset="100%" stop-color="#f2ecdf" />
+              </linearGradient>
+            </defs>
+            <path
+              d="M14 316V134A120 120 0 0 1 254 134V316Q254 322 248 322H20Q14 322 14 316Z"
+              fill="none"
+              stroke="#ded8cb"
+              stroke-opacity="0.2"
+              stroke-width="1.5"
+            />
+            <path
+              d="M28 302V134A106 106 0 0 1 240 134V302Q240 310 232 310H36Q28 310 28 302Z"
+              fill="url(#sh-arch-fill)"
+            />
+            <path
+              d="M38 296V134A96 96 0 0 1 230 134V296Q230 300 226 300H42Q38 300 38 296Z"
+              fill="none"
+              stroke="#ded8cb"
+              stroke-width="1.25"
+            />
+            <path
+              d="M134 95C94 134 91 187 134 228C177 187 174 134 134 95Z"
+              fill="#586439"
+            />
+            <path
+              d="M130 234C94 234 73 213 70 185C101 189 122 207 130 234Z"
+              fill="#6d7b49"
+            />
+            <path
+              d="M138 234C174 234 195 213 198 185C167 189 146 207 138 234Z"
+              fill="#6d7b49"
+            />
+            <path
+              d="M134 265V228"
+              stroke="#586439"
+              stroke-width="10"
+              stroke-linecap="round"
+            />
+            <path
+              d="M134 224V143"
+              stroke="#f7f3eb"
+              stroke-width="7.5"
+              stroke-linecap="round"
+            />
+            <path
+              d="M124 225C108 218 96 208 87 197"
+              fill="none"
+              stroke="#f7f3eb"
+              stroke-opacity="0.55"
+              stroke-width="2.5"
+              stroke-linecap="round"
+            />
+            <path
+              d="M144 225C160 218 172 208 181 197"
+              fill="none"
+              stroke="#f7f3eb"
+              stroke-opacity="0.55"
+              stroke-width="2.5"
+              stroke-linecap="round"
+            />
+            <circle cx="134" cy="70" r="9.5" fill="#939b71" />
+          </svg>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

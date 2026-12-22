@@ -32,7 +32,18 @@ export const metadata: Metadata = {
   title,
   description,
   referrer: "no-referrer",
-  icons: { icon: { url: "/favicon.svg?v=flourish", type: "image/svg+xml" } },
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/favicon.svg?v=arch", type: "image/svg+xml" },
+      { url: "/icon-32.png", type: "image/png", sizes: "32x32" },
+      { url: "/icon-192.png", type: "image/png", sizes: "192x192" },
+    ],
+    apple: [
+      { url: "/apple-touch-icon.png", type: "image/png", sizes: "180x180" },
+    ],
+  },
+  manifest: "/site.webmanifest",
   robots: { index: false, follow: false },
 };
 
