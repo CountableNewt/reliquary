@@ -44,17 +44,17 @@ See [verification](docs/verification.md). Authenticated journal opening, owner-o
 
 ## Appearance
 
-The public pages follow the system light/dark setting and offer a header toggle. That choice is held only in the current client session and resets to the system on a full reload. Signed-in journal appearance is saved through Settings to the private ATProto Space. With no saved preference, the system/current theme is retained. No theme preferences are stored in browser storage or cookies.
+The public pages follow the system light/dark setting and offer a header toggle. That choice is held only in the current client session and resets to the system on a full reload. Signed-in journal appearance is saved through the toolbar or Settings to the private ATProto Space. With no saved preference, the system/current theme is retained. No theme preferences are stored in browser storage or cookies.
 
-Typography uses official Geist Serif Regular throughout, with zero tracking and the existing 1rem/2rem/4rem scale. The official font package is served through Next's local font asset pipeline.
+Typography uses official Geist Serif Regular throughout, with zero tracking, responsive sizes and Title Case interface headings. The official font package is served through Next's local font asset pipeline.
 
-The journal uses two columns: a viewport-height sidebar with independently scrolling entries, and the editor. It stacks at 900px and below.
+At 768px and wider, the sidebar opens alongside the editor by default. Toggle it from the toolbar to give the editor more room. Below 768px, All Entries opens a full-page list. Return to Entry or Escape restores the current draft.
 
 Account inputs use [typeahead.waow.tech](https://typeahead.waow.tech/llms.txt) for public handle/display-name suggestions. The reusable `AccountInput` currently serves sign-in, with keyboard/pointer selection, debouncing, aborting stale queries, bounded in-memory caching and rate-limit cooldown. Manual handles and DIDs still work when search fails. Search requests omit credentials and referrers; suggestion rows do not load profile images. Journal titles and bodies are never sent to this search service.
 
 The signed-in sidebar profile card loads public identity metadata independently from journal access. It shows the account photo, display name and handle, with initials when the photo is missing or fails. Photos use a CORS-compatible public PDS blob URL where available and are fetched without credentials or referrers, limited to 2MiB raster images, displayed through a temporary blob URL and revoked on account changes/unmount. The journal's remote-image resolver and hosting image CSP remain unchanged. Profile service failures never block the composer.
 
-The sidebar groups New Entry, All Entries and Settings in one rail. Compact entries have standalone straight separators; the account card stays at the bottom. A draggable divider and arrow/Home/End keys resize it from 320–560px on desktop. Width preferences save in the private Space and restore on reload. The composer uses the shared editor's per-block editing: inactive blocks remain rendered, only the selected block exposes Markdown, and blur restores its preview. There is no page-wide Preview mode. Dark mode uses a deeper canvas and paper palette.
+The sidebar groups entries by month, with New Entry above the list and Settings beside the account card. Select the date above the entry title to edit it. Journal Options shows the original creation time. A draggable divider and arrow/Home/End keys resize it from 320–560px on desktop. Width preferences save in the private Space and restore on reload. The composer uses the shared editor's per-block editing: inactive blocks remain rendered, only the selected block exposes Markdown, and blur restores its preview. There is no page-wide Preview mode. Dark mode uses a deeper canvas and paper palette.
 
 ## License
 

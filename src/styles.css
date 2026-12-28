@@ -83,7 +83,7 @@ a {
 .app[data-split] {
   grid-template-columns: min(var(--sidebar-width, 336px), 42vw) minmax(0, 1fr);
 }
-.app [hidden] {
+.app > [hidden] {
   display: none;
 }
 .journal-sidebar {
@@ -96,8 +96,6 @@ a {
   flex-direction: column;
   border-right: 1px solid var(--line);
   overflow: visible;
-}
-.journal-sidebar {
   background: var(--background);
 }
 .entry-list {
@@ -134,6 +132,7 @@ button[data-variant="default"]:hover:not(:disabled) {
   flex-direction: column;
   min-width: 0;
   padding: 0 clamp(20px, 4vw, 72px) 24px;
+  padding-left: clamp(2rem, 4vw, 72px);
   overflow-wrap: anywhere;
 }
 .journal-tools {
@@ -205,23 +204,24 @@ button[data-variant="default"]:hover:not(:disabled) {
 }
 @media (max-width: 767px) {
   .journal-tools {
+    margin-inline: -12px;
     gap: 4px;
     flex-wrap: wrap;
     padding: 10px 0;
     margin-bottom: 16px;
   }
   .journal-tools [data-slot="button"] {
+    gap: 3px;
     font-size: var(--type-caption);
     padding-inline: 5px;
   }
   .journal-tools small {
     order: 1;
+    min-height: 1.5em;
     width: 100%;
     justify-content: flex-end;
   }
-  .journal-tools small:empty {
-    display: none;
-  }
+
   .journal-tools button[aria-pressed] {
     margin-left: auto;
   }
@@ -410,7 +410,7 @@ body * {
   overflow: hidden;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
-  margin-bottom: 20px;
+  margin-bottom: 8px;
   height: auto;
   min-height: 2.5rem;
   font: clamp(2rem, 4vw, 3rem)/1.2 var(--font-site);
@@ -449,6 +449,25 @@ body * {
   color: var(--error-foreground);
   font-size: var(--type-caption);
 }
+/* Reserve a gutter for block actions without indenting the journal text. */
+.editor [data-testid="markdown-block-editor"] {
+  padding-top: 0;
+}
+.editor [data-testid="markdown-block-row"] {
+  margin-left: -2rem;
+}
+.editor [data-testid="markdown-block-handle-anchor"],
+.editor [data-testid="markdown-block-drag-handle"] {
+  width: 1.75rem;
+}
+.editor [data-block-content] {
+  padding-left: 0.25rem;
+}
+.editor [data-testid="markdown-block-preview"] p,
+.editor [data-block-content="active"] textarea {
+  font: clamp(1rem, 1.9vw, 1.1875rem)/1.7 var(--font-site) !important;
+}
+
 /* Keep block controls quiet until their block is being used. */
 .paper [data-testid="markdown-block-drag-handle"] {
   opacity: 0;

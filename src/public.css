@@ -60,6 +60,7 @@
 .landing-hero h1 {
   font-size: clamp(2.5rem, 6.6vw, 4.5rem);
   max-width: 8em;
+  text-wrap: balance;
 }
 .landing-hero p {
   max-width: 24em;
