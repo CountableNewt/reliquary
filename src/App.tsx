@@ -8,7 +8,6 @@ import {
   Ellipsis,
   PanelLeft,
   Trash2,
-  X,
 } from "lucide-react";
 import { MarkdownBlockEditor } from "@stygian/markdown-editor";
 import { Button } from "./components/ui/button";
@@ -30,7 +29,11 @@ import { useAutosave } from "./useAutosave";
 import JournalSettings from "./JournalSettings";
 import { ProfileCard } from "./ProfileCard";
 import { useAccountProfile } from "./useAccountProfile";
-import { SidebarResize } from "./SidebarResize";
+import {
+  SidebarResize,
+  SIDEBAR_MIN_WIDTH,
+  SIDEBAR_MAX_WIDTH,
+} from "./SidebarResize";
 import { EntryDateField } from "./EntryDateField";
 
 type Journal = Awaited<ReturnType<typeof openJournal>>;
@@ -71,6 +74,19 @@ export default function App() {
   const [error, setError] = useState("");
   const [deleteConsentNeeded, setDeleteConsentNeeded] = useState(false);
   const [sidebarWidth, setSidebarWidth] = useState<number>();
+  const [maxWidth, setMaxWidth] = useState(SIDEBAR_MAX_WIDTH);
+  useEffect(() => {
+    const update = () =>
+      setMaxWidth(
+        Math.max(
+          SIDEBAR_MIN_WIDTH,
+          Math.min(SIDEBAR_MAX_WIDTH, Math.floor(window.innerWidth * 0.42)),
+        ),
+      );
+    update();
+    window.addEventListener("resize", update);
+    return () => window.removeEventListener("resize", update);
+  }, []);
   const [savingWidth, setSavingWidth] = useState(false);
   const savedSidebarWidth = useRef<number | undefined>(undefined);
   const autosave = useAutosave(journal?.saveEntry, (saved) => {
@@ -393,6 +409,7 @@ export default function App() {
         {!narrow && (
           <SidebarResize
             width={sidebarWidth ?? 336}
+            maxWidth={maxWidth}
             onChange={setSidebarWidth}
             onCommit={commitSidebarWidth}
             disabled={busy || savingWidth}

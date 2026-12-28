@@ -7,9 +7,9 @@ import "./sidebar-resize.css";
 export const SIDEBAR_MIN_WIDTH = 320;
 export const SIDEBAR_MAX_WIDTH = 560;
 
-function boundedWidth(value: number) {
+function boundedWidth(value: number, maxWidth: number) {
   return Math.min(
-    SIDEBAR_MAX_WIDTH,
+    maxWidth,
     Math.max(
       SIDEBAR_MIN_WIDTH,
       Math.round(Number.isFinite(value) ? value : SIDEBAR_MIN_WIDTH),
@@ -19,6 +19,7 @@ function boundedWidth(value: number) {
 
 type SidebarResizeProps = {
   width: number;
+  maxWidth?: number;
   onChange: (width: number) => void;
   onCommit: (width: number) => void;
   disabled?: boolean;
@@ -45,20 +46,21 @@ function releaseCapture(session: DragSession) {
 
 export function SidebarResize({
   width,
+  maxWidth = SIDEBAR_MAX_WIDTH,
   onChange,
   onCommit,
   disabled = false,
 }: SidebarResizeProps) {
   const hintId = useId();
   const drag = useRef<DragSession | null>(null);
-  const latestWidth = useRef(boundedWidth(width));
+  const latestWidth = useRef(boundedWidth(width, maxWidth));
   const callbacks = useRef({ onChange, onCommit });
   const [dragging, setDragging] = useState(false);
 
   useLayoutEffect(() => {
     callbacks.current = { onChange, onCommit };
-    if (!drag.current) latestWidth.current = boundedWidth(width);
-  }, [onChange, onCommit, width]);
+    if (!drag.current) latestWidth.current = boundedWidth(width, maxWidth);
+  }, [onChange, onCommit, width, maxWidth]);
 
   function stop(session: DragSession) {
     drag.current = null;
@@ -122,6 +124,7 @@ export function SidebarResize({
       pointer.preventDefault();
       session.lastWidth = boundedWidth(
         session.startWidth + pointer.clientX - session.startX,
+        maxWidth,
       );
       latestWidth.current = session.lastWidth;
       callbacks.current.onChange(session.lastWidth);
@@ -165,14 +168,14 @@ export function SidebarResize({
         next = SIDEBAR_MIN_WIDTH;
         break;
       case "End":
-        next = SIDEBAR_MAX_WIDTH;
+        next = maxWidth;
         break;
       default:
         return;
     }
     event.preventDefault();
     if (disabled || drag.current) return;
-    next = boundedWidth(next);
+    next = boundedWidth(next, maxWidth);
     if (next === latestWidth.current) return;
     latestWidth.current = next;
     callbacks.current.onChange(next);
@@ -186,8 +189,8 @@ export function SidebarResize({
       aria-label="Resize Sidebar"
       aria-orientation="vertical"
       aria-valuemin={SIDEBAR_MIN_WIDTH}
-      aria-valuemax={SIDEBAR_MAX_WIDTH}
-      aria-valuenow={boundedWidth(width)}
+      aria-valuemax={maxWidth}
+      aria-valuenow={boundedWidth(width, maxWidth)}
       aria-describedby={hintId}
       aria-disabled={disabled || undefined}
       tabIndex={disabled ? -1 : 0}

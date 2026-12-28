@@ -52,6 +52,24 @@ function up(clientX: number) {
 }
 
 describe("sidebar pointer resizing", () => {
+  it("resizes from the visible width when a saved width exceeds the available space", () => {
+    const onCommit = vi.fn();
+    render(
+      <SidebarResize
+        width={540}
+        maxWidth={400}
+        onChange={vi.fn()}
+        onCommit={onCommit}
+      />,
+    );
+    const separator = screen.getByRole("separator");
+    expect(separator.getAttribute("aria-valuenow")).toBe("400");
+    expect(separator.getAttribute("aria-valuemax")).toBe("400");
+    fireEvent.keyDown(separator, { key: "ArrowLeft" });
+    expect(onCommit.mock.calls[0][0]).toBeLessThan(400);
+    fireEvent.keyDown(separator, { key: "End" });
+    expect(onCommit).toHaveBeenLastCalledWith(400);
+  });
   it("reports moves immediately and commits the latest width once despite unchanged props", () => {
     const { separator, onChange, onCommit } = setup();
     down(separator);
