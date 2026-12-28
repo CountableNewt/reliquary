@@ -48,9 +48,3 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
-
-@media (max-width: 900px) {
-  .sidebar-resize {
-    display: none;
-  }
-}

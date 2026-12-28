@@ -27,7 +27,12 @@ export function EntryDateField({
   }, [value]);
   return (
     <div className="entry-date-field">
-      <label htmlFor={id}>Entry Date</label>
+      <label htmlFor={id} className="sr-only">
+        Entry Date
+      </label>
+      <time aria-hidden="true" dateTime={value}>
+        {new Date(value).toLocaleDateString(undefined, { dateStyle: "full" })}
+      </time>
       <Input
         id={id}
         type="datetime-local"

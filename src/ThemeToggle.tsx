@@ -5,13 +5,25 @@ import { useTheme } from "./theme";
 
 export function ThemeToggle() {
   const { theme, setTheme } = useTheme();
+  return <ThemeButton theme={theme} onChange={setTheme} />;
+}
+export function ThemeButton({
+  theme,
+  onChange,
+  disabled,
+}: {
+  theme: "dark" | "light";
+  onChange: (theme: "dark" | "light") => void;
+  disabled?: boolean;
+}) {
   const label =
     theme === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode";
   return (
     <Button
       variant="ghost"
       size="icon"
-      onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+      disabled={disabled}
+      onClick={() => onChange(theme === "dark" ? "light" : "dark")}
       aria-label={label}
       title={label}
       aria-pressed={theme === "dark"}
