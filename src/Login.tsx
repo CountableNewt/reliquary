@@ -1,7 +1,6 @@
 "use client";
 
-import Link from "next/link";
-import { ThemeToggle } from "./ThemeToggle";
+import { LandingHeader } from "./LandingHeader";
 import { useEffect, useState } from "react";
 import { restoreOAuthSession, startOAuthSignIn } from "./auth";
 import { navigate } from "./navigation";
@@ -9,6 +8,8 @@ import { Button } from "./components/ui/button";
 import { AccountInput } from "./AccountInput";
 import { Field, FieldGroup, FieldLabel } from "./components/ui/field";
 import { Alert, AlertDescription } from "./components/ui/alert";
+
+import "./public.css";
 
 export default function Login() {
   const [handle, setHandle] = useState("");
@@ -46,29 +47,12 @@ export default function Login() {
     };
   }, []);
   return (
-    <div className="public-page login-page">
-      <header className="public-header">
-        <Link className="public-wordmark" href="/">
-          Reliquary<span>Keep a little of today.</span>
-        </Link>
-        <div className="public-actions">
-          <ThemeToggle />
-          <Link className="quiet-link" href="/">
-            Back to Home
-          </Link>
-        </div>
-      </header>
+    <div className="public-page">
+      <LandingHeader page="login" />
       <main className="login-main">
         <div className="login-panel">
-          <span className="flourish" aria-hidden>
-            ❧
-          </span>
-          <h1>
-            A Moment,
-            <br />
-            Just for You.
-          </h1>
-          <p>Open your private journal with your ATProto account.</p>
+          <h1>Open Your Journal</h1>
+          <p>Enter your handle to continue to your account provider.</p>
           {error && (
             <Alert variant="destructive">
               <AlertDescription>{error}</AlertDescription>
@@ -92,7 +76,7 @@ export default function Login() {
           >
             <FieldGroup>
               <Field>
-                <FieldLabel htmlFor="handle">Your ATProto Handle</FieldLabel>
+                <FieldLabel htmlFor="handle">ATProto Handle</FieldLabel>
                 <AccountInput
                   id="handle"
                   placeholder="you.bsky.social"
@@ -106,19 +90,16 @@ export default function Login() {
               </Field>
             </FieldGroup>
             <Button type="submit" size="lg" disabled={busy}>
-              {busy ? "Opening your journal…" : "Open My Journal"}
+              {busy ? "Opening your journal…" : "Continue"}
             </Button>
           </form>
           <small>
-            Stored in an owner-only ATProto Space.
+            Your entries are stored in a private ATProto Space.
             <br />
             No public posts. No analytics.
           </small>
         </div>
       </main>
-      <footer className="public-footer">
-        A quiet place for your everyday moments.
-      </footer>
     </div>
   );
 }

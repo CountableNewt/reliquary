@@ -32,8 +32,7 @@ describe("separate login page", () => {
     render(<Login />);
     await screen.findByRole("alert");
     expect(
-      (screen.getByLabelText("Your ATProto Handle") as HTMLInputElement)
-        .disabled,
+      (screen.getByLabelText("ATProto Handle") as HTMLInputElement).disabled,
     ).toBe(false);
   });
   it("allows explicit reauthorization without redirecting the stale session back to the journal", async () => {
@@ -42,29 +41,36 @@ describe("separate login page", () => {
     render(<Login />);
     await waitFor(() =>
       expect(
-        (screen.getByLabelText("Your ATProto Handle") as HTMLInputElement)
-          .disabled,
+        (screen.getByLabelText("ATProto Handle") as HTMLInputElement).disabled,
       ).toBe(false),
     );
     expect(mocks.restore).not.toHaveBeenCalled();
     expect(mocks.navigate).not.toHaveBeenCalled();
-    fireEvent.change(screen.getByLabelText("Your ATProto Handle"), {
+    fireEvent.change(screen.getByLabelText("ATProto Handle"), {
       target: { value: "sam.example" },
     });
-    fireEvent.click(screen.getByRole("button", { name: "Open My Journal" }));
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
     await waitFor(() =>
       expect(mocks.redirect).toHaveBeenCalledWith("sam.example"),
     );
   });
   it("offers sign-in without any journal shell and submits the normalized handle", async () => {
     render(<Login />);
-    const input = await screen.findByLabelText("Your ATProto Handle");
+    const input = await screen.findByLabelText("ATProto Handle");
     await waitFor(() =>
       expect((input as HTMLInputElement).disabled).toBe(false),
     );
-    expect(screen.queryByRole("heading", { name: "Your journal" })).toBeNull();
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Open Your Journal" }),
+    ).toBeTruthy();
+    expect(
+      screen.getByRole("link", { name: "Back to Home" }).getAttribute("href"),
+    ).toBe("/");
+    expect(
+      screen.getByRole("button", { name: /Switch to .* Mode/ }),
+    ).toBeTruthy();
     fireEvent.change(input, { target: { value: "  sam.example  " } });
-    fireEvent.click(screen.getByRole("button", { name: "Open My Journal" }));
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
     await waitFor(() =>
       expect(mocks.redirect).toHaveBeenCalledWith("sam.example"),
     );
@@ -85,7 +91,7 @@ describe("separate login page", () => {
       expect(
         (
           screen.getByRole("button", {
-            name: "Open My Journal",
+            name: "Continue",
           }) as HTMLButtonElement
         ).disabled,
       ).toBe(false),
@@ -94,12 +100,10 @@ describe("separate login page", () => {
   it("retains the handle when starting sign-in fails", async () => {
     mocks.redirect.mockRejectedValue(new Error("offline"));
     render(<Login />);
-    const input = screen.getByLabelText(
-      "Your ATProto Handle",
-    ) as HTMLInputElement;
+    const input = screen.getByLabelText("ATProto Handle") as HTMLInputElement;
     await waitFor(() => expect(input.disabled).toBe(false));
     fireEvent.change(input, { target: { value: "sam.example" } });
-    fireEvent.click(screen.getByRole("button", { name: "Open My Journal" }));
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
     await screen.findByRole("alert");
     expect(input.value).toBe("sam.example");
   });
