@@ -21,7 +21,7 @@
   color-scheme: light;
   --paper: #fbf8f1;
   --line: #ded8cb;
-  --muted: #847a65;
+  --muted: #736950;
   --green: #586439;
   --selected: #e7e7d7;
   --ink: #493720;
@@ -76,10 +76,15 @@ a {
 }
 .app {
   display: grid;
-  grid-template-columns: var(--sidebar-width, 336px) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   min-height: 100dvh;
-  max-width: 1800px;
-  margin: auto;
+  background: var(--paper);
+}
+.app[data-split] {
+  grid-template-columns: min(var(--sidebar-width, 336px), 42vw) minmax(0, 1fr);
+}
+.app [hidden] {
+  display: none;
 }
 .journal-sidebar {
   position: sticky;
@@ -92,73 +97,10 @@ a {
   border-right: 1px solid var(--line);
   overflow: visible;
 }
-.journal-nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.rail {
-  flex-shrink: 0;
-  padding: 28px 24px 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-.sidebar-footer {
-  flex-shrink: 0;
-  min-width: 0;
-  margin-top: auto;
-}
-.wordmark {
-  font: var(--type-heading) var(--font-site);
-  letter-spacing: 0;
-}
-.wordmark span {
-  display: block;
-  font: var(--type-caption) var(--font-site);
-  letter-spacing: 0;
-  color: var(--muted);
-  margin: 8px 0 0;
-}
-.nav {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 13px 15px;
-  border-radius: 7px;
-  text-align: left;
-  font-size: var(--type-body);
-}
-.nav small {
-  margin-left: auto;
-}
-.active {
-  background: var(--selected);
-}
-.privacy {
-  flex-shrink: 0;
-  margin: 8px 24px 12px;
-  padding-top: 12px;
-  border-top: 1px solid var(--line);
-}
-.privacy > span {
-  font-size: var(--type-heading);
-}
-.privacy p {
-  font: var(--type-body)/1.6 var(--font-site);
-  margin: 15px 0;
-}
-.privacy small {
-  font-size: var(--type-caption);
-  line-height: 1.5;
-  color: var(--muted);
-  display: block;
-}
-.settings {
-  margin: 0;
+.journal-sidebar {
+  background: var(--background);
 }
 .entry-list {
-  padding: 0 24px 12px;
   flex: 1;
   min-height: 0;
   overflow-y: auto;
@@ -187,130 +129,109 @@ button[data-variant="default"] {
 button[data-variant="default"]:hover:not(:disabled) {
   background: #46532c;
 }
-.list-caption {
-  font: var(--type-caption)/1.5 var(--font-site);
-  color: var(--muted);
-  margin: 0 0 12px;
-}
-ol {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-}
-.entry-list > ol {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 8px;
-}
-.entry-list > ol > li {
+.paper {
+  display: flex;
+  flex-direction: column;
   min-width: 0;
+  padding: 0 clamp(20px, 4vw, 72px) 24px;
+  overflow-wrap: anywhere;
 }
-.entry-month {
-  margin: 16px 12px 8px;
+.journal-tools {
+  position: sticky;
+  top: 0;
+  z-index: 15;
+  background: var(--paper);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 0;
+  margin-bottom: clamp(12px, 4vh, 48px);
   color: var(--muted);
-  font: var(--type-caption)/1.5 var(--font-site);
 }
-.entry-list > ol > li:first-child .entry-month {
-  margin-top: 0;
+.journal-tools small {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  font-size: var(--type-caption);
 }
-.entry {
-  width: 100%;
-  text-align: left;
-  padding: 10px 12px;
-  border: 0;
-  border-radius: 6px;
+.journal-tools button[aria-expanded],
+.journal-tools button[aria-pressed] {
+  border: 1px solid var(--line);
+  background: var(--background);
+  padding: 8px;
+  color: var(--ink);
 }
-.entry-row:hover,
-.entry-row:focus-within,
-.entry-row.chosen {
+.journal-tools button:hover,
+.journal-details summary:hover {
   background: var(--selected);
 }
-.entry strong {
-  display: block;
-  white-space: normal;
-  overflow-wrap: anywhere;
-  font: var(--type-body)/1.4 var(--font-site);
+.journal-details {
+  position: relative;
 }
-.entry time {
-  display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font: var(--type-caption)/1.4 var(--font-site);
-  color: var(--muted);
-  margin-top: 3px;
+.journal-details summary {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  cursor: pointer;
+  border-radius: 6px;
 }
-.entry p {
-  display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font: var(--type-caption)/1.4 var(--font-site);
-  color: var(--muted);
-  margin: 4px 0 0;
+.journal-details summary::-webkit-details-marker {
+  display: none;
 }
-.empty {
-  text-align: center;
-  margin: 110px 18px;
-  color: var(--muted);
-}
-.empty > span {
-  font-size: var(--type-heading);
-  color: #a0a583;
-}
-.empty h2 {
-  font: var(--type-body) var(--font-site);
-  color: var(--ink);
-  margin-top: 25px;
-}
-.empty p {
-  font: var(--type-body)/1.7 var(--font-site);
-}
-.paper {
-  background: var(--paper);
+.journal-details div {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  width: min(18rem, 85vw);
+  padding: 14px;
   border: 1px solid var(--line);
-  border-radius: 15px;
-  margin: 23px 20px 23px 16px;
-  padding: 39px 34px 24px;
-  display: flex;
-  flex-direction: column;
-  min-height: calc(100dvh - 46px);
-  box-shadow: 0 3px 12px #6f583807;
-  overflow-wrap: anywhere;
-}
-.flourish {
-  color: #939b71;
-  font-size: var(--type-heading);
-}
-form {
-  display: flex;
-  flex-direction: column;
-  text-align: left;
-  gap: 12px;
-  margin: 36px auto 26px;
-  max-width: 300px;
-}
-form label {
-  font-size: var(--type-body);
-}
-form input {
-  padding: 13px;
-  background: transparent;
-  border: 1px solid var(--line);
-  border-radius: 7px;
+  border-radius: 8px;
+  background: var(--background);
+  box-shadow: 0 6px 18px #0001;
+  display: grid;
+  gap: 8px;
+  font-size: var(--type-caption);
   color: var(--ink);
-  width: 100%;
+}
+.journal-settings {
+  align-self: center;
 }
 .paper-top {
-  display: flex;
-  justify-content: space-between;
-  gap: 15px;
-  font: var(--type-caption) var(--font-site);
   color: var(--muted);
-  margin: 4px 0 32px;
+  margin-bottom: 8px;
+  font-size: var(--type-caption);
 }
-.paper-top span {
-  font-style: italic;
+@media (max-width: 767px) {
+  .journal-tools {
+    gap: 4px;
+    flex-wrap: wrap;
+    padding: 10px 0;
+    margin-bottom: 16px;
+  }
+  .journal-tools [data-slot="button"] {
+    font-size: var(--type-caption);
+    padding-inline: 5px;
+  }
+  .journal-tools small {
+    order: 1;
+    width: 100%;
+    justify-content: flex-end;
+  }
+  .journal-tools small:empty {
+    display: none;
+  }
+  .journal-tools button[aria-pressed] {
+    margin-left: auto;
+  }
+  .journal-sidebar {
+    border: none;
+  }
+  .return-entry {
+    align-self: flex-start;
+    margin: 10px 0 0 8px;
+  }
 }
 .title,
 .entry-title {
@@ -334,19 +255,6 @@ form input {
 .editor textarea {
   font: var(--type-body)/1.8 var(--font-site) !important;
 }
-.paper footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 15px;
-  border-top: 1px solid var(--line);
-  padding-top: 20px;
-  margin-top: auto;
-}
-.paper footer small {
-  font-size: var(--type-caption);
-  color: var(--muted);
-}
 .error {
   background: var(--error-background);
   color: var(--error-foreground);
@@ -355,31 +263,6 @@ form input {
   line-height: 1.5;
   border-radius: 6px;
   margin-bottom: 20px;
-}
-.theme {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  margin: 30px 0;
-}
-.theme select {
-  padding: 12px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  background: var(--paper);
-  color: var(--ink);
-}
-.secondary {
-  border: 1px solid var(--line);
-  padding: 12px;
-  border-radius: 6px;
-  align-self: start;
-}
-.paper > h2:not(.entry-title) {
-  font: var(--type-heading) var(--font-site);
-}
-.paper > p {
-  color: var(--muted);
 }
 [data-theme="dark"] {
   --background: #181b16;
@@ -397,133 +280,6 @@ form input {
   color: var(--ink);
   background: var(--background);
 }
-@media (min-width: 1450px) {
-  .app {
-    grid-template-columns: var(--sidebar-width, 336px) minmax(0, 1fr);
-  }
-  .paper {
-    padding: 45px;
-  }
-}
-@media (max-width: 1100px) {
-  .paper {
-    padding: 30px 24px;
-    margin: 18px 13px;
-  }
-}
-/* Narrow screens: the sidebar becomes a drawer that slides over the page. */
-.mobile-bar,
-.drawer-close,
-.sidebar-backdrop {
-  display: none;
-}
-@media (max-width: 900px) {
-  .app {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto 1fr;
-  }
-  .mobile-bar {
-    position: sticky;
-    top: 0;
-    z-index: 30;
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-    gap: 8px;
-    padding: calc(8px + env(safe-area-inset-top)) 12px 8px
-      calc(8px + env(safe-area-inset-left));
-    background: var(--background);
-    border-bottom: 1px solid var(--line);
-  }
-  .menu-toggle[data-slot="button"],
-  .drawer-close[data-slot="button"] {
-    width: 44px;
-    height: 44px;
-    color: var(--ink);
-  }
-  .mobile-wordmark {
-    font: 1.375rem/1 var(--font-site);
-  }
-  .journal-sidebar {
-    position: fixed;
-    inset: 0 auto 0 0;
-    z-index: 50;
-    width: min(85vw, 360px);
-    height: 100dvh;
-    background: var(--background);
-    border-right: 1px solid var(--line);
-    box-shadow: 0 0 32px #302d1e30;
-    padding-top: env(safe-area-inset-top);
-    padding-bottom: env(safe-area-inset-bottom);
-    transform: translateX(-100%);
-    visibility: hidden;
-    transition:
-      transform 0.24s ease,
-      visibility 0s linear 0.24s;
-  }
-  .app[data-menu-open] .journal-sidebar {
-    transform: none;
-    visibility: visible;
-    transition: transform 0.24s ease;
-  }
-  .drawer-close[data-slot="button"] {
-    display: inline-flex;
-    position: absolute;
-    top: calc(12px + env(safe-area-inset-top));
-    right: 8px;
-    z-index: 1;
-  }
-  .sidebar-backdrop:not([hidden]) {
-    display: block;
-    position: fixed;
-    inset: 0;
-    z-index: 40;
-    background: #1d1a1259;
-  }
-  html:has(.app[data-menu-open]) {
-    overflow: hidden;
-  }
-  .rail {
-    padding: 20px 20px 12px;
-  }
-  .wordmark {
-    padding-right: 48px;
-  }
-  .entry-list {
-    padding: 0 20px 12px;
-  }
-  .privacy {
-    margin: 8px 20px 12px;
-  }
-  .empty {
-    margin: 32px 0;
-  }
-
-  .paper {
-    min-height: 0;
-    margin: 12px;
-    padding: 24px 18px 18px;
-  }
-  .paper-top {
-    margin-bottom: 24px;
-  }
-  .paper footer {
-    align-items: end;
-  }
-  .paper footer small {
-    line-height: 1.5;
-  }
-}
-@media (max-width: 900px) and (prefers-reduced-motion: no-preference) {
-  .app[data-menu-open] .sidebar-backdrop {
-    animation: backdrop-in 0.24s ease;
-  }
-}
-@keyframes backdrop-in {
-  from {
-    opacity: 0;
-  }
-}
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;
@@ -538,8 +294,8 @@ form input {
 .paper .typeset-block-editor p,
 .paper .typeset-block-editor blockquote,
 .paper .typeset-block-editor li {
-  font-size: var(--type-body);
-  line-height: 1.8;
+  font-size: clamp(1rem, 1.9vw, 1.1875rem);
+  line-height: 1.7;
 }
 .paper .typeset-block-editor button {
   font-family: var(--font-site);
@@ -575,34 +331,6 @@ form input {
   --color-ring: var(--green);
   --color-destructive: var(--destructive);
 }
-.entry[data-slot="button"] {
-  display: block;
-  height: auto;
-  min-width: 0;
-  overflow: hidden;
-  white-space: normal;
-}
-.empty[data-slot="empty"] {
-  padding: 0;
-  flex: initial;
-}
-.empty [data-slot="empty-title"] {
-  font: var(--type-body) var(--font-site);
-  color: var(--ink);
-}
-.empty [data-slot="empty-description"] {
-  font: var(--type-body)/1.7 var(--font-site);
-  color: var(--muted);
-}
-.empty [data-slot="empty-header"] > span {
-  font-size: var(--type-heading);
-  color: #a0a583;
-}
-.theme[data-slot="field"] {
-  flex-direction: row;
-  align-items: center;
-}
-
 .auth-gate {
   min-height: 100dvh;
   display: flex;
@@ -670,30 +398,11 @@ body * {
   letter-spacing: 0;
 }
 
-@media (min-width: 901px) and (max-height: 650px) {
-  .rail {
-    gap: 10px;
-    padding-top: 16px;
-    padding-bottom: 12px;
-  }
-  .wordmark span {
-    margin-top: 4px;
-  }
-  .privacy {
-    margin-top: 4px;
-    margin-bottom: 10px;
-    padding-top: 10px;
-  }
-  .empty {
-    margin: 24px 0;
-  }
-}
-
 /* Keep prose and its controls at a comfortable reading measure. */
 .composer-fields,
 .paper-top {
   width: 100%;
-  max-width: 70ch;
+  max-width: 48rem;
   align-self: center;
 }
 .composer-fields .title {
@@ -701,90 +410,45 @@ body * {
   overflow: hidden;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
-  margin-bottom: 8px;
+  margin-bottom: 20px;
   height: auto;
   min-height: 2.5rem;
-  font: var(--type-heading)/1.25 var(--font-site);
+  font: clamp(2rem, 4vw, 3rem)/1.2 var(--font-site);
 }
 
-.journal-nav {
-  align-items: center;
-  gap: 4px;
-}
-.journal-nav .nav,
-.journal-nav .new-entry {
-  gap: 5px;
-  height: auto;
-  min-height: 2.5rem;
-  padding: 0.5rem 0.375rem;
-  font: var(--type-body)/1.4 var(--font-site);
-  white-space: nowrap;
-}
-.entry-row {
-  border-radius: 6px;
-  display: flex;
-  align-items: flex-start;
-  gap: 4px;
-  min-width: 0;
-}
-.entry-row .entry {
-  flex: 1;
-  min-width: 0;
-  width: auto;
-}
-.entry-delete[data-slot="button"] {
-  flex-shrink: 0;
-  width: 32px;
-  height: 40px;
-  margin-top: 5px;
-  color: var(--muted);
-}
-.entry-delete:hover {
-  color: var(--error-foreground);
-}
-.entry-separator {
-  height: 1px;
-  margin-top: 8px;
-  background: var(--line);
-}
-.paper-top {
-  align-items: flex-end;
-  flex-wrap: wrap;
-}
 .entry-date-field {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+  position: relative;
+  width: fit-content;
   max-width: 100%;
+  line-height: 2;
 }
-.entry-date-field label {
-  font-size: var(--type-caption);
+.entry-date-field time {
+  display: block;
+}
+.entry-date-field:hover time {
+  text-decoration: underline;
 }
 .entry-date-field input {
-  width: 15rem;
-  max-width: 100%;
-  height: auto;
-  min-height: 2.5rem;
-  padding: 8px 10px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
+  font: var(--type-body) var(--font-site);
   color: var(--ink);
   background: transparent;
-  font: var(--type-body)/1.4 var(--font-site);
+  max-width: 100%;
+}
+.entry-date-field input:not(:focus) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.entry-date-field:focus-within time {
+  display: none;
 }
 .entry-date-field [role="status"] {
   color: var(--error-foreground);
   font-size: var(--type-caption);
 }
-.created-time {
-  padding-bottom: 0.5rem;
-}
-
-.entry-row .entry,
-.entry-row .entry-delete {
-  background: transparent;
-}
-
 /* Keep block controls quiet until their block is being used. */
 .paper [data-testid="markdown-block-drag-handle"] {
   opacity: 0;

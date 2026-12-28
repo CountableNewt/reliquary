@@ -116,7 +116,9 @@ describe("journal workflow", () => {
         (el) => el.textContent,
       ),
     ).toEqual(["December 2026", "November 2026", "December 2025"]);
-    expect(container.querySelectorAll(".entry-separator")).toHaveLength(1);
+    expect(container.querySelector(".list-caption")?.textContent).toMatch(
+      /All Entries\s*4/,
+    );
     expect(
       screen.getByRole("button", { name: "Delete Entry: Three" }),
     ).toBeTruthy();
@@ -185,36 +187,58 @@ describe("journal workflow", () => {
     expect(screen.queryByLabelText("Your ATProto handle")).toBeNull();
     expect(screen.queryByLabelText("Entry Title")).toBeNull();
   });
-  it("groups all actions in the rail without the old heading and keeps the account at the bottom", async () => {
+  it("keeps creation in the rail and settings beside the account", async () => {
     render(<App />);
     await screen.findByLabelText("Entry Title");
-    const navigation = screen.getByRole("navigation", { name: "Journal" });
-    expect(screen.queryByRole("heading", { name: "Your Journal" })).toBeNull();
     expect(
-      screen.getByRole("button", { name: "+ New Entry" }).parentElement,
-    ).toBe(navigation);
+      screen.getByRole("button", { name: /New Entry$/ }).closest(".rail"),
+    ).toBeTruthy();
+    const footer = screen
+      .getByLabelText("Signed-in Account")
+      .closest(".sidebar-footer");
     expect(
-      screen.getByRole("button", { name: /All Entries/ }).parentElement,
-    ).toBe(navigation);
-    expect(screen.getByRole("button", { name: "Settings" }).parentElement).toBe(
-      navigation,
+      footer?.contains(screen.getByRole("button", { name: "Settings" })),
+    ).toBe(true);
+  });
+
+  it("hides and restores the desktop sidebar without interrupting writing", async () => {
+    const { container } = render(<App />);
+    const body = await screen.findByLabelText("Journal body");
+    const sidebar = container.querySelector("aside")!;
+    fireEvent.change(body, { target: { value: "In progress" } });
+    fireEvent.click(screen.getByRole("button", { name: "Hide Sidebar" }));
+    expect(sidebar.hidden).toBe(true);
+    expect(
+      screen.queryByRole("separator", { name: "Resize Sidebar" }),
+    ).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Show Sidebar" }));
+    expect(sidebar.hidden).toBe(false);
+    expect(screen.getByDisplayValue("In progress")).toBe(body);
+  });
+
+  it("saves the toolbar theme choice to the private Space", async () => {
+    render(<App />);
+    await screen.findByLabelText("Entry Title");
+    fireEvent.click(
+      screen.getByRole("button", { name: "Switch to Dark Mode" }),
     );
-    const profile = screen.getByLabelText("Signed-in Account");
-    expect(profile.closest(".sidebar-footer")?.parentElement?.className).toBe(
-      "journal-sidebar",
+    await waitFor(() =>
+      expect(mocks.savePreferences).toHaveBeenCalledWith(
+        expect.objectContaining({ theme: "dark" }),
+      ),
+    );
+    await waitFor(() =>
+      expect(document.documentElement.dataset.theme).toBe("dark"),
     );
   });
-  it("turns the sidebar into a drawer that opens and closes on narrow screens", async () => {
-    vi.stubGlobal(
-      "matchMedia",
-      (query: string) =>
-        ({
-          matches: query === "(max-width: 900px)",
-          media: query,
-          addEventListener: vi.fn(),
-          removeEventListener: vi.fn(),
-        }) as unknown as MediaQueryList,
-    );
+
+  it("switches between full-page entries and the draft on narrow screens", async () => {
+    vi.stubGlobal("matchMedia", (query: string) => ({
+      matches: query === "(max-width: 767px)",
+      media: query,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    }));
     mocks.listEntries.mockResolvedValue([
       {
         id: "one",
@@ -225,30 +249,32 @@ describe("journal workflow", () => {
     ]);
     const { container } = render(<App />);
     await screen.findByLabelText("Entry Title");
-    const sidebar = container.querySelector<HTMLElement>("#journal-sidebar")!;
-    const toggle = screen.getByRole("button", { name: "Open Menu" });
-    await waitFor(() => expect(sidebar.hasAttribute("inert")).toBe(true));
-    expect(toggle.getAttribute("aria-expanded")).toBe("false");
+    const sidebar = container.querySelector("aside")!;
+    const main = screen.getByRole("main");
+    const openEntries = () =>
+      fireEvent.click(screen.getByRole("button", { name: "All Entries" }));
+    fireEvent.change(screen.getByLabelText("Journal body"), {
+      target: { value: "My draft" },
+    });
+    expect(sidebar.hidden).toBe(true);
+    openEntries();
+    expect(sidebar.hidden).toBe(false);
+    expect(main.hidden).toBe(true);
+    fireEvent.click(screen.getByRole("button", { name: "Return to Entry" }));
+    expect(main.hidden).toBe(false);
+    expect(screen.getByDisplayValue("My draft")).toBeTruthy();
 
-    fireEvent.click(toggle);
-    expect(sidebar.hasAttribute("inert")).toBe(false);
-    expect(toggle.getAttribute("aria-expanded")).toBe("true");
-    expect(screen.getByRole("dialog", { name: "Journal Menu" })).toBe(sidebar);
-
+    openEntries();
     fireEvent.keyDown(document, { key: "Escape" });
-    expect(sidebar.hasAttribute("inert")).toBe(true);
-    expect(document.activeElement).toBe(toggle);
+    expect(sidebar.hidden).toBe(true);
+    expect(main.hidden).toBe(false);
+    expect(screen.getByDisplayValue("My draft")).toBeTruthy();
 
-    fireEvent.click(toggle);
+    openEntries();
     fireEvent.click(screen.getByRole("button", { name: /^One/ }));
-    await waitFor(() => expect(sidebar.hasAttribute("inert")).toBe(true));
-    expect(
-      screen.getByLabelText<HTMLTextAreaElement>("Entry Title").value,
-    ).toBe("One");
-
-    fireEvent.click(toggle);
-    fireEvent.click(container.querySelector(".sidebar-backdrop")!);
-    expect(sidebar.hasAttribute("inert")).toBe(true);
+    await screen.findByDisplayValue("One");
+    expect(sidebar.hidden).toBe(true);
+    expect(main.hidden).toBe(false);
   });
   it("autosaves while leaving the composer editable, then flushes before a new entry", async () => {
     render(<App />);
@@ -257,17 +283,13 @@ describe("journal workflow", () => {
     fireEvent.change(screen.getByLabelText("Journal body"), {
       target: { value: "Tea." },
     });
-    await screen.findByText(
-      "Saved to your private Space.",
-      {},
-      { timeout: 2500 },
-    );
+    await screen.findByText("Saved", {}, { timeout: 2500 });
     expect((title as HTMLInputElement).value).toBe("Quiet morning");
     expect(mocks.saveEntry).toHaveBeenCalledWith(
       expect.objectContaining({ title: "Quiet morning", body: "Tea." }),
     );
     fireEvent.change(title, { target: { value: "A little later" } });
-    fireEvent.click(screen.getByRole("button", { name: "+ New Entry" }));
+    fireEvent.click(screen.getByRole("button", { name: /New Entry$/ }));
     await waitFor(() =>
       expect(
         (screen.getByLabelText("Entry Title") as HTMLInputElement).value,
@@ -276,7 +298,7 @@ describe("journal workflow", () => {
     expect(mocks.saveEntry).toHaveBeenLastCalledWith(
       expect.objectContaining({ title: "A little later" }),
     );
-    expect(document.querySelectorAll("time[datetime]").length).toBe(2);
+    expect(document.querySelectorAll(".entry time[datetime]").length).toBe(1);
   });
   it("preserves writing and blocks switching after failed autosave, with an explicit retry", async () => {
     mocks.saveEntry.mockRejectedValue(new Error("offline"));
@@ -287,7 +309,7 @@ describe("journal workflow", () => {
     fireEvent.change(screen.getByLabelText("Journal body"), {
       target: { value: "Keep these words" },
     });
-    fireEvent.click(screen.getByRole("button", { name: "+ New Entry" }));
+    fireEvent.click(screen.getByRole("button", { name: /New Entry$/ }));
     await screen.findByRole("alert");
     expect(
       (screen.getByLabelText("Entry Title") as HTMLInputElement).value,
@@ -297,7 +319,7 @@ describe("journal workflow", () => {
     ).toBe("Keep these words");
     mocks.saveEntry.mockImplementation(async (entry) => entry);
     fireEvent.click(screen.getByRole("button", { name: "Retry Save" }));
-    await screen.findByText("Saved to your private Space.");
+    await screen.findByText("Saved");
     expect(screen.queryByRole("alert")).toBeNull();
   });
   it("keeps newer typing when the current entry is clicked before autosave", async () => {
@@ -341,12 +363,12 @@ describe("journal workflow", () => {
     fireEvent.change(await screen.findByLabelText("Entry Title"), {
       target: { value: "Retained" },
     });
-    fireEvent.click(screen.getByRole("button", { name: "+ New Entry" }));
+    fireEvent.click(screen.getByRole("button", { name: /New Entry$/ }));
     await screen.findByRole("alert");
     expect(
       (screen.getByLabelText("Entry Title") as HTMLInputElement).value,
     ).toBe("Retained");
-    expect(screen.queryByText("Saved to your private Space.")).toBeNull();
+    expect(screen.queryByText("Saved")).toBeNull();
     expect(screen.getByRole("button", { name: "Retry Save" })).toBeTruthy();
   });
   it("opens no composer when private storage cannot be verified", async () => {
@@ -384,7 +406,7 @@ describe("entry management", () => {
     body: "Words",
     createdAt: "2026-12-05T12:00:00Z",
   };
-  it("uses standalone straight separators and cancels deletion without a private write", async () => {
+  it("renders rows without separators and cancels deletion without a private write", async () => {
     mocks.listEntries.mockResolvedValue([
       row,
       { ...row, id: row.id + "2", title: "Other" },
@@ -392,8 +414,7 @@ describe("entry management", () => {
     vi.spyOn(window, "confirm").mockReturnValue(false);
     render(<App />);
     await screen.findByLabelText("Entry Title");
-    expect(document.querySelectorAll(".entry-separator")).toHaveLength(1);
-    expect(document.querySelector(".entry-separator")?.tagName).toBe("DIV");
+    expect(document.querySelector(".entry-separator")).toBeNull();
     fireEvent.click(
       screen.getByRole("button", { name: "Delete Entry: Earlier" }),
     );
@@ -473,11 +494,7 @@ describe("entry management", () => {
     fireEvent.change(screen.getByLabelText("Entry Date"), {
       target: { value: "2020-01-02T10:30" },
     });
-    await screen.findByText(
-      "Saved to your private Space.",
-      {},
-      { timeout: 2500 },
-    );
+    await screen.findByText("Saved", {}, { timeout: 2500 });
     await waitFor(
       () =>
         expect(mocks.saveEntry).toHaveBeenCalledWith(
@@ -489,7 +506,7 @@ describe("entry management", () => {
       { timeout: 2500 },
     );
     expect(
-      document.querySelector(".created-time")?.getAttribute("datetime"),
+      document.querySelector("details .created-time")?.getAttribute("datetime"),
     ).toBe(row.createdAt);
   });
   it("keeps writing enabled while a sidebar width preference is saving", async () => {

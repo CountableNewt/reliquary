@@ -1,7 +1,15 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { Menu, Trash2, X } from "lucide-react";
+import {
+  BookOpen,
+  Check,
+  ChevronLeft,
+  Ellipsis,
+  PanelLeft,
+  Trash2,
+  X,
+} from "lucide-react";
 import { MarkdownBlockEditor } from "@stygian/markdown-editor";
 import { Button } from "./components/ui/button";
 import { EntryTitle } from "./EntryTitle";
@@ -15,6 +23,8 @@ import {
 import { authClient, restoreOAuthSession } from "./auth";
 import { navigate } from "./navigation";
 import { openJournal, type Entry } from "./storage";
+import { ThemeButton } from "./ThemeToggle";
+import "./journal-sidebar.css";
 import { useTheme } from "./theme";
 import { useAutosave } from "./useAutosave";
 import JournalSettings from "./JournalSettings";
@@ -33,7 +43,7 @@ const entryMonth = (entry: Entry) => {
   const value = new Date(entry.entryDate ?? entry.createdAt);
   return `${value.getFullYear()}-${value.getMonth()}`;
 };
-const NARROW_QUERY = "(max-width: 900px)";
+const NARROW_QUERY = "(max-width: 767px)";
 function useNarrowViewport() {
   const [narrow, setNarrow] = useState(false);
   useEffect(() => {
@@ -77,30 +87,30 @@ export default function App() {
   const [settings, setSettings] = useState(false);
   const { theme, setTheme } = useTheme();
   const narrow = useNarrowViewport();
-  const [menuOpen, setMenuOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
+  const [listOpen, setListOpen] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
-  const sidebar = useRef<HTMLElement>(null);
-  const drawerOpen = narrow && menuOpen;
+  const returnButton = useRef<HTMLButtonElement>(null);
+  const sidebarVisible = narrow ? listOpen : !collapsed;
   function closeMenu() {
-    setMenuOpen(false);
+    setListOpen(false);
   }
   useEffect(() => {
-    if (!narrow) setMenuOpen(false);
-  }, [narrow]);
-  useEffect(() => {
-    if (!drawerOpen) return;
-    const panel = sidebar.current;
-    panel
-      ?.querySelector<HTMLElement>(".drawer-close, button:not(:disabled), a")
-      ?.focus();
+    if (!listOpen) return;
+    if (!narrow) {
+      setListOpen(false);
+      return;
+    }
+    returnButton.current?.focus();
     const onKey = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
-      setMenuOpen(false);
-      menuButton.current?.focus();
+      if (event.key === "Escape") setListOpen(false);
     };
     document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [drawerOpen]);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      menuButton.current?.focus();
+    };
+  }, [listOpen, narrow]);
   useEffect(() => {
     let active = true;
     void (async () => {
@@ -140,6 +150,9 @@ export default function App() {
       active = false;
     };
   }, []);
+  useEffect(() => {
+    if (error || autosave.error) closeMenu();
+  }, [error, autosave.error]);
   async function switchEntry(entry?: Entry) {
     if (busy) return;
     if (
@@ -231,6 +244,24 @@ export default function App() {
       setSavingWidth(false);
     }
   }
+  async function changeTheme(next: typeof theme) {
+    if (!journal || busy || savingWidth) return;
+    setBusy(true);
+    setError("");
+    try {
+      await journal.savePreferences({
+        theme: next,
+        ...(savedSidebarWidth.current
+          ? { sidebarWidth: savedSidebarWidth.current }
+          : {}),
+      });
+      setTheme(next);
+    } catch {
+      setError("Your preference could not be saved.");
+    } finally {
+      setBusy(false);
+    }
+  }
   if (!journal)
     return (
       <main className="auth-gate">
@@ -249,57 +280,30 @@ export default function App() {
   return (
     <div
       className="app"
-      data-menu-open={drawerOpen || undefined}
+      data-split={(!narrow && sidebarVisible) || undefined}
       style={
         sidebarWidth
           ? ({ "--sidebar-width": `${sidebarWidth}px` } as CSSProperties)
           : undefined
       }
     >
-      <header className="mobile-bar">
-        <Button
-          ref={menuButton}
-          type="button"
-          variant="ghost"
-          size="icon"
-          className="menu-toggle"
-          aria-label="Open Menu"
-          aria-expanded={drawerOpen}
-          aria-controls="journal-sidebar"
-          onClick={() => setMenuOpen(true)}
-        >
-          <Menu aria-hidden="true" size={22} />
-        </Button>
-        <span className="mobile-wordmark">Reliquary</span>
-      </header>
-      <div
-        className="sidebar-backdrop"
-        aria-hidden="true"
-        hidden={!drawerOpen}
-        onClick={closeMenu}
-      />
       <aside
-        ref={sidebar}
         id="journal-sidebar"
         className="journal-sidebar"
         aria-label="Journal Menu"
-        role={drawerOpen ? "dialog" : undefined}
-        aria-modal={drawerOpen || undefined}
-        inert={narrow && !menuOpen}
+        hidden={!sidebarVisible}
       >
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          className="drawer-close"
-          aria-label="Close Menu"
-          onClick={() => {
-            closeMenu();
-            menuButton.current?.focus();
-          }}
-        >
-          <X aria-hidden="true" size={22} />
-        </Button>
+        {narrow && (
+          <Button
+            ref={returnButton}
+            variant="ghost"
+            className="return-entry"
+            onClick={closeMenu}
+          >
+            <ChevronLeft aria-hidden="true" />
+            Return to Entry
+          </Button>
+        )}
         <div className="rail">
           <a
             className="wordmark"
@@ -309,43 +313,22 @@ export default function App() {
               if (await autosave.flush()) navigate("/");
             }}
           >
-            Reliquary<span>Keep a little of today.</span>
+            <BookOpen aria-hidden="true" />
+            Reliquary
           </a>
-          <nav className="journal-nav" aria-label="Journal">
-            <Button
-              className="new-entry"
-              onClick={() => switchEntry()}
-              disabled={busy}
-            >
-              + New Entry
-            </Button>
-            <Button
-              variant="ghost"
-              className={settings ? "nav" : "nav active"}
-              onClick={() => {
-                setSettings(false);
-                closeMenu();
-              }}
-            >
-              <span>All Entries</span>
-            </Button>
-            <Button
-              variant="ghost"
-              className={settings ? "nav settings active" : "nav settings"}
-              disabled={!journal || busy}
-              onClick={() => {
-                setSettings(!settings);
-                closeMenu();
-              }}
-            >
-              Settings
-            </Button>
-          </nav>
+
+          <Button
+            className="new-entry"
+            onClick={() => switchEntry()}
+            disabled={busy}
+          >
+            + New Entry
+          </Button>
         </div>
         <section className="entry-list">
-          <p className="list-caption">
-            {entries.length} {entries.length === 1 ? "Entry" : "Entries"}
-          </p>
+          <h2 className="list-caption">
+            All Entries <span>{entries.length}</span>
+          </h2>
           {entries.length ? (
             <ol>
               {entries.map((entry, index) => (
@@ -367,13 +350,14 @@ export default function App() {
                       className="entry"
                       onClick={() => switchEntry(entry)}
                     >
-                      <strong>{entry.title}</strong>
                       <time
+                        aria-hidden="true"
                         dateTime={entry.entryDate ?? entry.createdAt}
                         title={`Created ${date(entry.createdAt)}`}
                       >
-                        {date(entry.entryDate ?? entry.createdAt)}
+                        {new Date(entry.entryDate ?? entry.createdAt).getDate()}
                       </time>
+                      <strong>{entry.title}</strong>
                       <p>
                         {entry.body.replace(/[#*_>`\[\]]/g, "").slice(0, 95)}
                       </p>
@@ -391,10 +375,6 @@ export default function App() {
                       <Trash2 aria-hidden="true" size={16} />
                     </Button>
                   </div>
-                  {index < entries.length - 1 &&
-                    entryMonth(entry) === entryMonth(entries[index + 1]) && (
-                      <div className="entry-separator" aria-hidden="true" />
-                    )}
                 </li>
               ))}
             </ol>
@@ -402,7 +382,7 @@ export default function App() {
             <Empty className="empty">
               <EmptyHeader>
                 <span>❧</span>
-                <EmptyTitle>Your story belongs here.</EmptyTitle>
+                <EmptyTitle>Your Story Belongs Here</EmptyTitle>
                 <EmptyDescription>
                   Begin with a thought, a small joy, or simply how today felt.
                 </EmptyDescription>
@@ -410,27 +390,112 @@ export default function App() {
             </Empty>
           )}
         </section>
-        <SidebarResize
-          width={sidebarWidth ?? 336}
-          onChange={setSidebarWidth}
-          onCommit={commitSidebarWidth}
-          disabled={busy || savingWidth}
-        />
+        {!narrow && (
+          <SidebarResize
+            width={sidebarWidth ?? 336}
+            onChange={setSidebarWidth}
+            onCommit={commitSidebarWidth}
+            disabled={busy || savingWidth}
+          />
+        )}
         <div className="sidebar-footer">
-          <div className="privacy">
-            <small>
-              Only you and your authorized apps can access your personal space.
-              Your Account Provider hosts the data.
-            </small>
-          </div>
           <ProfileCard
             profile={account.profile}
             avatar={account.avatar}
             loading={account.loading}
           />
+          <Button
+            variant="ghost"
+            className={settings ? "nav settings active" : "nav settings"}
+            disabled={!journal || busy}
+            onClick={() => {
+              setSettings(!settings);
+              closeMenu();
+            }}
+          >
+            Settings
+          </Button>
         </div>
       </aside>
-      <main className="paper">
+      <main className="paper" hidden={narrow && listOpen}>
+        <div className="journal-tools">
+          <Button
+            ref={menuButton}
+            variant="ghost"
+            aria-expanded={sidebarVisible}
+            aria-controls="journal-sidebar"
+            aria-label={
+              narrow
+                ? "All Entries"
+                : collapsed
+                  ? "Show Sidebar"
+                  : "Hide Sidebar"
+            }
+            onClick={() =>
+              narrow ? setListOpen(true) : setCollapsed(!collapsed)
+            }
+          >
+            {narrow ? (
+              <>
+                <ChevronLeft />
+                All Entries
+              </>
+            ) : (
+              <PanelLeft />
+            )}
+          </Button>
+          {!sidebarVisible && (
+            <Button
+              variant="ghost"
+              disabled={busy}
+              onClick={() => switchEntry()}
+            >
+              + New Entry
+            </Button>
+          )}
+          <small role="status" aria-live="polite">
+            {autosave.status === "saved" && (
+              <Check aria-hidden="true" size={16} />
+            )}
+            {
+              {
+                idle: "",
+                pending: "Pending…",
+                saving: "Saving…",
+                saved: "Saved",
+                error: "Not Saved",
+              }[autosave.status]
+            }
+          </small>
+          <ThemeButton
+            theme={theme}
+            disabled={busy || savingWidth}
+            onChange={changeTheme}
+          />
+          <details className="journal-details">
+            <summary aria-label="Journal Options">
+              <Ellipsis aria-hidden="true" />
+            </summary>
+            <div>
+              {!settings && (
+                <time className="created-time" dateTime={createdAt}>
+                  Created {date(createdAt)}
+                </time>
+              )}
+              <Button
+                variant="ghost"
+                onClick={(event) => {
+                  event.currentTarget
+                    .closest("details")
+                    ?.removeAttribute("open");
+                  setSettings(!settings);
+                }}
+              >
+                {settings ? "Return to Entry" : "Journal Settings"}
+              </Button>
+            </div>
+          </details>
+        </div>
         {(error || autosave.error) && (
           <Alert variant="destructive" className="error">
             <AlertDescription>{error || autosave.error}</AlertDescription>
@@ -454,23 +519,7 @@ export default function App() {
             theme={theme}
             busy={busy || savingWidth}
             onSignOut={signOut}
-            onThemeChange={async (next) => {
-              setBusy(true);
-              setError("");
-              try {
-                await journal.savePreferences({
-                  theme: next,
-                  ...(savedSidebarWidth.current
-                    ? { sidebarWidth: savedSidebarWidth.current }
-                    : {}),
-                });
-                setTheme(next);
-              } catch {
-                setError("Your preference could not be saved.");
-              } finally {
-                setBusy(false);
-              }
-            }}
+            onThemeChange={changeTheme}
           />
         ) : (
           <>
@@ -480,9 +529,6 @@ export default function App() {
                 onChange={(entryDate) => autosave.change({ entryDate })}
                 disabled={busy}
               />
-              <time className="created-time" dateTime={createdAt}>
-                Created {date(createdAt)}
-              </time>
             </div>
             <fieldset className="composer-fields" disabled={busy} inert={busy}>
               <EntryTitle
@@ -496,19 +542,6 @@ export default function App() {
                   resolveImageURL={() => ""}
                 />
               </div>
-              <footer>
-                <small role="status" aria-live="polite">
-                  {
-                    {
-                      idle: "Your writing saves automatically to your private Space.",
-                      pending: "Changes waiting to save…",
-                      saving: "Saving…",
-                      saved: "Saved to your private Space.",
-                      error: "Changes haven’t been saved.",
-                    }[autosave.status]
-                  }
-                </small>
-              </footer>
             </fieldset>
           </>
         )}

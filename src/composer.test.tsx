@@ -54,11 +54,7 @@ it("uses the real shared Markdown composer with shadcn controls to save an entry
     id: "one",
     ...input,
   }));
-  await screen.findByText(
-    "Saved to your private Space.",
-    {},
-    { timeout: 2500 },
-  );
+  await screen.findByText("Saved", {}, { timeout: 2500 });
   expect(mocks.saveEntry).toHaveBeenCalledWith(
     expect.objectContaining({ body: "A **small** joy." }),
   );
@@ -114,11 +110,7 @@ it("opens only the selected block as Markdown and keeps other blocks rendered", 
   expect(rows[0].querySelector("strong")?.textContent).toBe("small");
   await user.click(screen.getByLabelText("Entry Title"));
   expect(document.querySelectorAll(".editor textarea")).toHaveLength(0);
-  await screen.findByText(
-    "Saved to your private Space.",
-    {},
-    { timeout: 2500 },
-  );
+  await screen.findByText("Saved", {}, { timeout: 2500 });
   expect(mocks.saveEntry).toHaveBeenCalledWith(
     expect.objectContaining({
       body: "A **small** joy, edited.\n\nAnother *quiet* thought.",
